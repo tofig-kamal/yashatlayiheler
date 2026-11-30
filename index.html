@@ -596,6 +596,21 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   tbody tr:hover{background:rgba(0,0,0,.03);}
   th i[class^="icon-"]{font-size:1rem;}
   .link{color:#2196F3;font-weight:400;}
+  /* Sütun filtrləri (başlıq altında) */
+  .cf-row th{padding:.45rem .3rem;background:#fff;border-bottom:1px solid #b7b7b7;}
+  .cf-row .cf-box{display:flex;align-items:stretch;}
+  .cf-row .cf-in{width:100%;min-width:80px;height:30px;padding:0 .5rem;font:inherit;font-size:.7rem;font-weight:400;color:#333;border:1px solid #ddd;border-radius:.125rem;background:#fff;outline:none;box-sizing:border-box;}
+  .cf-row .cf-in:focus{border-color:#2196F3;}
+  .cf-row .cf-box .cf-in{border-right:0;border-radius:.125rem 0 0 .125rem;}
+  .cf-row .cf-date{cursor:pointer;}
+  .cf-row .cf-x{flex:0 0 26px;border:1px solid #ddd;background:#fff;color:#333;font-size:15px;line-height:1;cursor:pointer;border-radius:0 .125rem .125rem 0;padding:0;}
+  .cf-row .cf-x:hover{background:#f5f5f5;}
+  .cf-row .cf-in.has-val{border-color:#2196F3;background:#f3f9ff;}
+  .cf-pop{display:none;position:fixed;z-index:70;background:#fff;border:1px solid #ddd;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:12px;width:240px;font-size:.75rem;}
+  .cf-pop.open{display:block;}
+  .cf-pop label{display:block;margin-bottom:8px;color:#666;}
+  .cf-pop input{display:block;width:100%;margin-top:4px;height:30px;padding:0 .5rem;border:1px solid #ddd;font:inherit;box-sizing:border-box;}
+  .cf-pop-act{display:flex;justify-content:flex-end;gap:6px;margin-top:4px;}
   .mini-table th{padding:.6rem .75rem;font-size:.7rem;text-align:left;}
   .mini-table td{padding:.6rem .75rem;font-size:.7rem;text-align:left;}
   .filters{background:#fff;border-bottom:1px solid #ddd;padding:.8rem 1rem;}
@@ -782,6 +797,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
             <div class="page-sub">Filter üzrə toplam nəticə sayı: <b id="layiheCount">0</b></div>
           </div>
           <div class="toolbar-actions">
+            <button class="btn btn-ghost btn-sm" data-cf-clear="esas">Filter təmizlə</button>
             <button class="btn btn-export" data-act="report" data-id="all"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
             <button class="btn btn-primary btn-labeled" id="btnNewLayihe"><b class="lb"><i class="icon-add"></i></b><span>Yeni Əsas Layihə</span></button>
           </div>
@@ -831,8 +847,11 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
         <div class="info-card" id="esasDetailInfoCard"></div>
 
         <div class="toolbar">
-          <h3 class="page-title" style="font-size:15px;">Alt Layihələr</h3>
+          <h3 class="page-title" style="font-size:15px;">Alt Layihələr <span style="color:var(--muted);font-size:13px;">· Filter üzrə nəticə: <b id="altCount">0</b></span></h3>
+          <div class="toolbar-actions">
+          <button class="btn btn-ghost btn-sm" data-cf-clear="alt">Filter təmizlə</button>
           <button class="btn btn-primary btn-sm btn-labeled" id="btnNewAlt"><b class="lb"><i class="icon-add"></i></b><span>Yeni Alt Layihə</span></button>
+          </div>
         </div>
         <div class="card table-scroll">
           <table>
@@ -882,7 +901,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
       <div class="toolbar">
         <div>
           <h1 class="page-title">Maliyyə - Ümumi Təyinatlı Xərclər</h1>
-          <div class="page-sub">Maliyyəyə göndərilmiş layihə: <b id="xercProjCount">0</b> · Ödəniş qeydi: <b id="xercCount">0</b></div>
+          <div class="page-sub">Filter üzrə nəticə — Maliyyəyə göndərilmiş layihə: <b id="xercProjCount">0</b> · Ödəniş qeydi: <b id="xercCount">0</b></div>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-export" id="btnXercExport"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
@@ -895,7 +914,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
       </div>
 
       <div class="card">
-        <div class="card-head"><h4>Maliyyəyə göndərilmiş layihələr</h4></div>
+        <div class="card-head"><h4>Maliyyəyə göndərilmiş layihələr</h4><button class="btn btn-ghost btn-sm" data-cf-clear="xproj">Filter təmizlə</button></div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -916,7 +935,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
       </div>
 
       <div class="card">
-        <div class="card-head"><h4>Ödənişlər</h4></div>
+        <div class="card-head"><h4>Ödənişlər</h4><button class="btn btn-ghost btn-sm" data-cf-clear="xodenis">Filter təmizlə</button></div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -2114,10 +2133,131 @@ function goToAlt(id){
 }
 
 // =====================================================================
+//  CƏDVƏL SÜTUN FİLTRLƏRİ (başlıq altında: axtarış, seçim, tarix aralığı)
+// =====================================================================
+// Sütun tərifi: null (filtr yoxdur) | { t:'text'|'select'|'date', ph, v:(row)=>dəyər, opts?:[[dəyər, ad], ...] }
+// 'select' üçün v massiv də qaytara bilər; 'date' üçün ISO tarix və ya [başlanğıc, son] aralığı.
+const CF = {};
+const cfNorm = (s) => String(s ?? '').toLocaleLowerCase('az');
+const cfIso = (d) => d ? String(d).slice(0, 10) : '';
+function cfSetup(key, tbodyId, cols, onChange){
+  const thead = $('#' + tbodyId).closest('table').querySelector('thead');
+  const tr = document.createElement('tr'); tr.className = 'cf-row';
+  const st = CF[key] = { cols, vals: cols.map(() => null), onChange, tr, optSig: {} };
+  const clearBtn = (i) => `<button type="button" class="cf-x" data-cfx="${i}" title="Təmizlə">×</button>`;
+  tr.innerHTML = cols.map((c, i) => {
+    if(!c) return '<th></th>';
+    if(c.t === 'text') return `<th><div class="cf-box"><input type="text" class="cf-in" data-cf="${i}" placeholder="${esc(c.ph || '')}">${clearBtn(i)}</div></th>`;
+    if(c.t === 'select') return `<th><select class="cf-in" data-cf="${i}"><option value="">${esc(c.ph || 'Hamısı')}</option></select></th>`;
+    return `<th><div class="cf-box"><input type="text" readonly class="cf-in cf-date" data-cfd="${i}" placeholder="${esc(c.ph || 'Tarix seçin')}">${clearBtn(i)}</div></th>`;
+  }).join('');
+  thead.appendChild(tr);
+  const set = (el, v) => { st.vals[+el.dataset.cf] = v || null; el.classList.toggle('has-val', !!v); onChange(); };
+  tr.addEventListener('input', e => { const el = e.target; if(el.matches('input[data-cf]')) set(el, el.value.trim()); });
+  tr.addEventListener('change', e => { const el = e.target; if(el.matches('select[data-cf]')) set(el, el.value); });
+  tr.addEventListener('click', e => {
+    const x = e.target.closest('[data-cfx]');
+    if(x){ cfReset(key, +x.dataset.cfx); onChange(); return; }
+    const d = e.target.closest('[data-cfd]');
+    if(d) cfOpenDate(key, +d.dataset.cfd, d);
+  });
+}
+function cfReset(key, i){
+  const st = CF[key]; st.vals[i] = null;
+  const el = st.tr.querySelector(`[data-cf="${i}"], [data-cfd="${i}"]`);
+  if(el){ el.value = ''; el.classList.remove('has-val'); }
+}
+function cfClear(key, silent){
+  const st = CF[key]; if(!st) return;
+  st.cols.forEach((c, i) => c && cfReset(key, i));
+  if(!silent) st.onChange();
+}
+// Seçim siyahılarını cari məlumatdan qurur (seçilmiş dəyər saxlanılır)
+function cfOptions(key, rows){
+  const st = CF[key]; if(!st) return;
+  st.cols.forEach((c, i) => {
+    if(!c || c.t !== 'select') return;
+    const opts = c.opts || [...new Set(rows.flatMap(r => [].concat(c.v(r))).filter(v => v !== '' && v != null))]
+      .sort((a, b) => String(a).localeCompare(String(b), 'az')).map(v => [v, v]);
+    const sig = JSON.stringify(opts);
+    if(st.optSig[i] === sig) return;
+    st.optSig[i] = sig;
+    const el = st.tr.querySelector(`[data-cf="${i}"]`), cur = el.value;
+    el.innerHTML = `<option value="">${esc(c.ph || 'Hamısı')}</option>` + opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    el.value = cur;
+    if(el.value !== cur){ st.vals[i] = null; el.classList.remove('has-val'); }
+  });
+}
+function cfApply(key, rows){
+  const st = CF[key]; if(!st) return rows;
+  const act = st.cols.map((c, i) => [c, st.vals[i]]).filter(([c, v]) => c && v);
+  if(!act.length) return rows;
+  return rows.filter(r => act.every(([c, v]) => {
+    if(c.t === 'text') return cfNorm(c.v(r)).includes(cfNorm(v));
+    if(c.t === 'select') return [].concat(c.v(r)).map(String).includes(v);
+    const raw = c.v(r), [a0, b0] = Array.isArray(raw) ? raw : [raw, raw];
+    const a = cfIso(a0 || b0), b = cfIso(b0 || a0);
+    if(!a) return false;
+    return !(v.from && b < v.from) && !(v.to && a > v.to);   // aralıqlar kəsişir
+  }));
+}
+// Tarix aralığı pəncərəsi
+const cfPop = document.createElement('div');
+cfPop.className = 'cf-pop';
+cfPop.innerHTML = `<label>Başlanğıc tarix<input type="date" id="cfFrom"></label><label>Son tarix<input type="date" id="cfTo"></label>
+  <div class="cf-pop-act"><button type="button" class="btn btn-ghost btn-sm" id="cfPopClear">Təmizlə</button><button type="button" class="btn btn-primary btn-sm" id="cfPopOk">Tətbiq et</button></div>`;
+document.body.appendChild(cfPop);
+let cfPopFor = null;
+function cfOpenDate(key, i, el){
+  const v = CF[key].vals[i] || {};
+  $('#cfFrom').value = v.from || ''; $('#cfTo').value = v.to || '';
+  cfPopFor = { key, i, el };
+  const r = el.getBoundingClientRect();
+  cfPop.style.left = Math.max(8, Math.min(r.left, innerWidth - 252)) + 'px';
+  cfPop.style.top = (r.bottom + 4) + 'px';
+  cfPop.classList.add('open');
+}
+function cfSetDate(v){
+  if(!cfPopFor) return;
+  const { key, i, el } = cfPopFor;
+  cfPop.classList.remove('open'); cfPopFor = null;
+  CF[key].vals[i] = v;
+  el.value = v ? `${v.from ? fmtDate(v.from) : '…'} — ${v.to ? fmtDate(v.to) : '…'}` : '';
+  el.classList.toggle('has-val', !!v);
+  CF[key].onChange();
+}
+$('#cfPopOk').addEventListener('click', () => {
+  let from = $('#cfFrom').value, to = $('#cfTo').value;
+  if(from && to && from > to) [from, to] = [to, from];
+  cfSetDate(from || to ? { from, to } : null);
+});
+$('#cfPopClear').addEventListener('click', () => cfSetDate(null));
+document.addEventListener('mousedown', (e) => {
+  if(cfPop.classList.contains('open') && !cfPop.contains(e.target) && !e.target.closest('[data-cfd]')){ cfPop.classList.remove('open'); cfPopFor = null; }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-cf-clear]'); if(b) cfClear(b.dataset.cfClear); });
+
+const CF_STATUS = () => Object.entries(STATUS).map(([k, s]) => [k, s.l]);
+const CF_SRC = () => SRC.map(s => [s.k, s.l]).concat([['yox', 'Ödənişsiz']]);
+const cfId = (id) => '#' + pad4(id) + ' ' + id;
+
+// =====================================================================
 //  ƏSAS LAYİHƏLƏR
 // =====================================================================
+cfSetup('esas', 'layiheTableBody', [
+  { t: 'text', ph: '#', v: p => cfId(p.id) },
+  { t: 'text', ph: 'Ad', v: p => p.ad },
+  { t: 'select', ph: 'Kateqoriya', v: p => p.kateqoriya },
+  { t: 'select', ph: 'Layihə növü', v: p => p.novu },
+  { t: 'date', v: p => p.yaranma },
+  { t: 'date', v: p => p.bitme },
+  null, null,
+], () => renderLayiheTable());
+
 function renderLayiheTable(){
-  const rows = esasList();
+  const all = esasList();
+  cfOptions('esas', all);
+  const rows = cfApply('esas', all);
   $('#layiheCount').textContent = rows.length;
   $('#layiheTableBody').innerHTML = rows.map(p => `
       <tr>
@@ -2136,7 +2276,7 @@ function renderLayiheTable(){
           DD_SEP,
           ddItem('delete-esas', p.id, ICON.trash, 'Sil', 'danger'),
         ])}</td>
-      </tr>`).join('') || `<tr><td colspan="8"><div class="empty">Hələ əsas layihə yoxdur</div></td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="8"><div class="empty">${all.length ? 'Filtrə uyğun nəticə yoxdur' : 'Hələ əsas layihə yoxdur'}</div></td></tr>`;
 }
 
 function deleteEsas(id){
@@ -2172,13 +2312,26 @@ function openEsasDetail(id){
       ${infoItem('Statuslar', `Davam edir: ${say('davam')} · Maliyyədə: ${say('maliyyede')} · Tamamlandı: ${say('tamamlandi')}`)}
       ${infoItem('Ətraflı məlumat', esc(p.melumat) || '—', !p.melumat)}
     </div>`;
+  if(CF.alt && CF.alt.esasId !== id){ cfClear('alt', true); CF.alt.esasId = id; }   // başqa əsas layihəyə keçəndə filtrlər sıfırlanır
   renderAltTable();
 }
 $('#btnEditEsas').addEventListener('click', () => openEsasModal(currentEsasId));
 $('#btnReportEsas').addEventListener('click', () => openReport('esas:' + currentEsasId));
 
+cfSetup('alt', 'altTableBody', [
+  { t: 'text', ph: '#', v: a => cfId(a.id) },
+  { t: 'text', ph: 'Ad', v: a => a.ad },
+  { t: 'date', v: a => [a.baslama, a.bitme] },
+  { t: 'select', ph: 'Maliyyələşmə', opts: CF_SRC(), v: a => { const m = menbeler(a).map(s => s.k); return m.length ? m : ['yox']; } },
+  { t: 'select', ph: 'Status', opts: CF_STATUS(), v: a => a.status },
+  null,
+], () => renderAltTable());
+
 function renderAltTable(){
-  const rows = altListByParent(currentEsasId);
+  const all = altListByParent(currentEsasId);
+  cfOptions('alt', all);
+  const rows = cfApply('alt', all);
+  $('#altCount').textContent = rows.length;
   $('#altTableBody').innerHTML = rows.map(a => `
       <tr>
         <td>#${pad4(a.id)}</td>
@@ -2193,7 +2346,7 @@ function renderAltTable(){
           ddItem('report', 'alt:' + a.id, ICON.dl, 'İxrac et'),
           a.status === 'davam' ? DD_SEP + ddItem('delete-alt', a.id, ICON.trash, 'Sil', 'danger') : '',
         ])}</td>
-      </tr>`).join('') || `<tr><td colspan="6"><div class="empty">Hələ alt layihə yoxdur</div></td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="6"><div class="empty">${all.length ? 'Filtrə uyğun nəticə yoxdur' : 'Hələ alt layihə yoxdur'}</div></td></tr>`;
 }
 $('#btnNewAlt').addEventListener('click', () => openAltModal(null));
 
@@ -3100,10 +3253,34 @@ $('#btnBitirConfirm').addEventListener('click', () => {
 // =====================================================================
 const maliyyeProjects = () => altList().filter(p => p.status === 'maliyyede' || (p.status === 'tamamlandi' && gedirMaliyyeye(p)));
 
+cfSetup('xproj', 'xercProjBody', [
+  { t: 'text', ph: '#', v: a => cfId(a.id) },
+  { t: 'text', ph: 'Layihə', v: a => { const p = projectById(a.parentId); return a.ad + ' ' + (p ? p.ad : ''); } },
+  { t: 'select', ph: 'Mənbə', opts: CF_SRC(), v: a => { const m = menbeler(a).map(s => s.k); return m.length ? m : ['yox']; } },
+  null, null, null,
+  { t: 'select', ph: 'Status', opts: CF_STATUS(), v: a => a.status },
+  null,
+], () => renderXercView());
+cfSetup('xodenis', 'xercTableBody', [
+  { t: 'text', ph: '#', v: e => cfId(e.id) },
+  { t: 'text', ph: 'Layihə', v: e => { const p = projectById(e.layiheId); return p ? p.ad : ''; } },
+  { t: 'text', ph: 'Xərcin təyinatı', v: e => (e.teyinat || '') + ' ' + (e.tesvir || '') },
+  { t: 'text', ph: 'Sənəd', v: e => e.qebz },
+  { t: 'date', v: e => e.tarix },
+  null, null,
+  { t: 'select', ph: 'Status', opts: [['tesdiqlendi', 'Təsdiqləndi'], ['qaralama', 'Təsdiqlənməyib']], v: e => e.status === 'tesdiqlendi' ? 'tesdiqlendi' : 'qaralama' },
+  null,
+], () => renderXercView());
+const xercFilteredProjs = () => cfApply('xproj', maliyyeProjects());
+const xercFilteredExpenses = () => cfApply('xodenis', expenses);
+
 function renderXercView(){
-  const projs = maliyyeProjects();
+  const allProjs = maliyyeProjects();
+  cfOptions('xproj', allProjs); cfOptions('xodenis', expenses);
+  const projs = cfApply('xproj', allProjs);
+  const exps = xercFilteredExpenses();
   $('#xercProjCount').textContent = projs.length;
-  $('#xercCount').textContent = expenses.length;
+  $('#xercCount').textContent = exps.length;
   $('#adminNoteText').textContent = role === 'maliyye'
     ? 'Maliyyə rejimi: layihə üzrə ödənişləri (xərcin təyinatı, təsvir, tarix, məbləğ, ƏDV, sənəd) daxil edin. Sonda “Layihəni bitir” ilə ümumi detallı təsviri yazın — bütün ödənişlərin cəmi layihə üçün ümumi ödənilən məbləğ kimi yadda saxlanılır.'
     : 'Bu bölmə yalnız məlumat üçündür. Ödənişli layihə “Təsdiq et və maliyyəyə göndər” ilə buraya düşür; ödənişləri daxil edib layihəni Maliyyə tamamlayır.';
@@ -3132,9 +3309,9 @@ function renderXercView(){
       <td>${statusBadge(a.status)}</td>
       <td>${acts}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="8"><div class="empty sm">Maliyyəyə göndərilmiş layihə yoxdur</div></td></tr>`;
+  }).join('') || `<tr><td colspan="8"><div class="empty sm">${allProjs.length ? 'Filtrə uyğun nəticə yoxdur' : 'Maliyyəyə göndərilmiş layihə yoxdur'}</div></td></tr>`;
 
-  $('#xercTableBody').innerHTML = expenses.slice().sort((a, b) => b.id - a.id).map(e => {
+  $('#xercTableBody').innerHTML = exps.slice().sort((a, b) => b.id - a.id).map(e => {
     const p = projectById(e.layiheId);
     return `<tr>
       <td>#${pad4(e.id)}</td>
@@ -3147,18 +3324,18 @@ function renderXercView(){
       <td>${odenisBadge(e.status)}</td>
       <td>${paymentActions(e)}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="9"><div class="empty sm">Hələ ödəniş qeydi yoxdur</div></td></tr>`;
+  }).join('') || `<tr><td colspan="9"><div class="empty sm">${expenses.length ? 'Filtrə uyğun nəticə yoxdur' : 'Hələ ödəniş qeydi yoxdur'}</div></td></tr>`;
 }
 
 // Maliyyə səhifəsində görünən hər iki cədvəlin Excel ixracı
 $('#btnXercExport').addEventListener('click', () => {
-  const projs = maliyyeProjects();
+  const projs = xercFilteredProjs();   // ekranda görünən (filtrlənmiş) sətirlər ixrac olunur
   const prow = projs.map(a => {
     const list = odenislerOf(a.id), parent = projectById(a.parentId);
     return [a.id, parent ? parent.ad : '', a.ad, menbeler(a).map(s => `${s.l}: ${srcMebleg(a, s.k, '')}`).join('; '),
       planMebleg(a), odenilib(a.id), `${list.filter(e => e.status === 'tesdiqlendi').length} / ${list.length}`, statusLabel(a.status)];
   });
-  const erow = expenses.slice().sort((a, b) => b.id - a.id).map(e => {
+  const erow = xercFilteredExpenses().slice().sort((a, b) => b.id - a.id).map(e => {
     const p = projectById(e.layiheId);
     return [e.id, p ? p.ad : '', 'Ödəniş ' + odenisNo(e), e.teyinat || '', e.tesvir || '', e.qebz || '', fmtDateOrEmpty(e.tarix),
       e.icraci || '', Number(e.yasat) || 0, Number(e.edv) || 0, Number(e.umumi) || 0, e.status === 'tesdiqlendi' ? 'Təsdiqləndi' : 'Təsdiqlənməyib'];
