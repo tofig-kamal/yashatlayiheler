@@ -611,6 +611,17 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   .cf-pop label{display:block;margin-bottom:8px;color:#666;}
   .cf-pop input{display:block;width:100%;margin-top:4px;height:30px;padding:0 .5rem;border:1px solid #ddd;font:inherit;box-sizing:border-box;}
   .cf-pop-act{display:flex;justify-content:flex-end;gap:6px;margin-top:4px;}
+  /* Maliyyə: layihə sətrində ox — altında ödənişlər açılır */
+  .xerc-tg{width:26px;height:26px;border:1px solid #ddd;background:#fff;border-radius:50%;cursor:pointer;font-size:17px;line-height:1;color:#2196F3;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s;}
+  .xerc-tg:hover{background:#f3f9ff;border-color:#2196F3;}
+  .xerc-tg.open{transform:rotate(90deg);background:#2196F3;color:#fff;border-color:#2196F3;}
+  tr.xerc-open > td{background:#f3f9ff;}
+  tr.xerc-detail > td{background:#fafbfd;padding:.6rem 1rem 1rem 3.2rem;}
+  tr.xerc-detail:hover{background:transparent;}
+  .xerc-sub{width:100%;background:#fff;}
+  .xerc-sub th,.xerc-sub td{text-align:center !important;}
+  .xerc-sub .xerc-sub-total td{background:#f7f7f7;}
+  .xerc-sub .xerc-sub-total td:first-child{text-align:right !important;}
   .mini-table th{padding:.6rem .75rem;font-size:.7rem;text-align:left;}
   .mini-table td{padding:.6rem .75rem;font-size:.7rem;text-align:left;}
   .filters{background:#fff;border-bottom:1px solid #ddd;padding:.8rem 1rem;}
@@ -902,6 +913,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
         <div>
           <h1 class="page-title">Maliyyə - Ümumi Təyinatlı Xərclər</h1>
           <div class="page-sub">Filter üzrə nəticə — Maliyyəyə göndərilmiş layihə: <b id="xercProjCount">0</b> · Ödəniş qeydi: <b id="xercCount">0</b></div>
+          <div class="page-sub" style="font-size:12px;color:var(--muted);">Layihənin ödənişlərini görmək üçün sətrin əvvəlindəki oxa basın</div>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-export" id="btnXercExport"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
@@ -919,6 +931,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
           <table>
             <thead>
               <tr>
+                <th style="width:44px;" title="Ödənişləri göstər"></th>
                 <th style="width:60px;">№</th>
                 <th>Layihə</th>
                 <th>Mənbə</th>
@@ -930,28 +943,6 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
               </tr>
             </thead>
             <tbody id="xercProjBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h4>Ödənişlər</h4><button class="btn btn-ghost btn-sm" data-cf-clear="xodenis">Filter təmizlə</button></div>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:50px;">№</th>
-                <th>Layihə</th>
-                <th>Xərcin təyinatı</th>
-                <th>Sənəd (çek)</th>
-                <th>Ödəmə tarixi</th>
-                <th class="num">ƏDV</th>
-                <th class="num">Ümumi</th>
-                <th>Status</th>
-                <th style="width:56px;" title="Əməliyyat"><i class="icon-menu-open2"></i></th>
-              </tr>
-            </thead>
-            <tbody id="xercTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -3254,6 +3245,7 @@ $('#btnBitirConfirm').addEventListener('click', () => {
 const maliyyeProjects = () => altList().filter(p => p.status === 'maliyyede' || (p.status === 'tamamlandi' && gedirMaliyyeye(p)));
 
 cfSetup('xproj', 'xercProjBody', [
+  null,
   { t: 'text', ph: '#', v: a => cfId(a.id) },
   { t: 'text', ph: 'Layihə', v: a => { const p = projectById(a.parentId); return a.ad + ' ' + (p ? p.ad : ''); } },
   { t: 'select', ph: 'Mənbə', opts: CF_SRC(), v: a => { const m = menbeler(a).map(s => s.k); return m.length ? m : ['yox']; } },
@@ -3261,22 +3253,37 @@ cfSetup('xproj', 'xercProjBody', [
   { t: 'select', ph: 'Status', opts: CF_STATUS(), v: a => a.status },
   null,
 ], () => renderXercView());
-cfSetup('xodenis', 'xercTableBody', [
-  { t: 'text', ph: '#', v: e => cfId(e.id) },
-  { t: 'text', ph: 'Layihə', v: e => { const p = projectById(e.layiheId); return p ? p.ad : ''; } },
-  { t: 'text', ph: 'Xərcin təyinatı', v: e => (e.teyinat || '') + ' ' + (e.tesvir || '') },
-  { t: 'text', ph: 'Sənəd', v: e => e.qebz },
-  { t: 'date', v: e => e.tarix },
-  null, null,
-  { t: 'select', ph: 'Status', opts: [['tesdiqlendi', 'Təsdiqləndi'], ['qaralama', 'Təsdiqlənməyib']], v: e => e.status === 'tesdiqlendi' ? 'tesdiqlendi' : 'qaralama' },
-  null,
-], () => renderXercView());
 const xercFilteredProjs = () => cfApply('xproj', maliyyeProjects());
-const xercFilteredExpenses = () => cfApply('xodenis', expenses);
+// Ödənişlər ayrıca cədvəldə yox, layihə sətrinin altında açılan hissədə göstərilir (ox ilə)
+const xercOpen = new Set();
+const xercFilteredExpenses = () => { const ids = new Set(xercFilteredProjs().map(a => a.id)); return expenses.filter(e => ids.has(e.layiheId)); };
+function xercPaymentsHtml(a){
+  const list = odenislerOf(a.id);
+  if(!list.length) return '<div class="empty sm">Bu layihə üzrə hələ ödəniş qeydi yoxdur</div>';
+  return `<table class="mini-table xerc-sub"><thead><tr><th>Ödəniş</th><th>Xərcin təyinatı</th><th>Sənəd (çek)</th><th>Ödəmə tarixi</th><th class="num">ƏDV</th><th class="num">Ümumi</th><th>Status</th><th style="width:56px;" title="Əməliyyat"><i class="icon-menu-open2"></i></th></tr></thead><tbody>
+    ${list.map((e, i) => `<tr>
+      <td><span class="badge badge-blue">Ödəniş ${i + 1}</span></td>
+      <td>${esc(e.teyinat)}${e.tesvir ? `<span class="sub">${esc(e.tesvir)}</span>` : ''}</td>
+      <td>${qebzLink(e)}</td>
+      <td>${fmtDate(e.tarix)}</td>
+      <td class="num">${fmt(e.edv)}</td>
+      <td class="num">${fmt(e.umumi)}</td>
+      <td>${odenisBadge(e.status)}</td>
+      <td>${paymentActions(e)}</td>
+    </tr>`).join('')}
+    <tr class="xerc-sub-total"><td colspan="5" style="text-align:right;">Cəmi:</td><td class="num"><b>${fmt(odenisCem(list))}</b></td><td colspan="2"></td></tr>
+  </tbody></table>`;
+}
+$('#xercProjBody').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-xerc-toggle]'); if(!t) return;
+  const id = Number(t.dataset.xercToggle);
+  xercOpen.has(id) ? xercOpen.delete(id) : xercOpen.add(id);
+  renderXercView();
+});
 
 function renderXercView(){
   const allProjs = maliyyeProjects();
-  cfOptions('xproj', allProjs); cfOptions('xodenis', expenses);
+  cfOptions('xproj', allProjs);
   const projs = cfApply('xproj', allProjs);
   const exps = xercFilteredExpenses();
   $('#xercProjCount').textContent = projs.length;
@@ -3299,7 +3306,9 @@ function renderXercView(){
       canPay ? ddItem('finish-fin', a.id, ICON.check, 'Layihəni bitir', 'ok') : '',
       canPay ? ddItem('return-proj', a.id, '<i class="icon-undo2"></i>', 'Geri qaytar', 'danger') : '',
     ]);
-    return `<tr>
+    const open = xercOpen.has(a.id);
+    return `<tr class="${open ? 'xerc-open' : ''}">
+      <td><button type="button" class="xerc-tg${open ? ' open' : ''}" data-xerc-toggle="${a.id}" title="${open ? 'Ödənişləri gizlət' : 'Ödənişləri göstər'}">›</button></td>
       <td>#${pad4(a.id)}</td>
       <td>${esc(a.ad)}<span class="sub">${parent ? esc(parent.ad) : ''}</span></td>
       <td>${menbe}</td>
@@ -3308,23 +3317,8 @@ function renderXercView(){
       <td>${tesdiq} / ${list.length} təsdiqlənib</td>
       <td>${statusBadge(a.status)}</td>
       <td>${acts}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="8"><div class="empty sm">${allProjs.length ? 'Filtrə uyğun nəticə yoxdur' : 'Maliyyəyə göndərilmiş layihə yoxdur'}</div></td></tr>`;
-
-  $('#xercTableBody').innerHTML = exps.slice().sort((a, b) => b.id - a.id).map(e => {
-    const p = projectById(e.layiheId);
-    return `<tr>
-      <td>#${pad4(e.id)}</td>
-      <td>${p ? esc(p.ad) : '—'} <span class="badge badge-blue" style="margin-left:4px;">Ödəniş ${odenisNo(e)}</span></td>
-      <td>${esc(e.teyinat)}</td>
-      <td>${qebzLink(e)}</td>
-      <td>${fmtDate(e.tarix)}</td>
-      <td class="num">${fmt(e.edv)}</td>
-      <td class="num">${fmt(e.umumi)}</td>
-      <td>${odenisBadge(e.status)}</td>
-      <td>${paymentActions(e)}</td>
-    </tr>`;
-  }).join('') || `<tr><td colspan="9"><div class="empty sm">${expenses.length ? 'Filtrə uyğun nəticə yoxdur' : 'Hələ ödəniş qeydi yoxdur'}</div></td></tr>`;
+    </tr>${open ? `<tr class="xerc-detail"><td colspan="9">${xercPaymentsHtml(a)}</td></tr>` : ''}`;
+  }).join('') || `<tr><td colspan="9"><div class="empty sm">${allProjs.length ? 'Filtrə uyğun nəticə yoxdur' : 'Maliyyəyə göndərilmiş layihə yoxdur'}</div></td></tr>`;
 }
 
 // Maliyyə səhifəsində görünən hər iki cədvəlin Excel ixracı
