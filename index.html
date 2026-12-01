@@ -2142,6 +2142,31 @@ function sameRoute(a, b){
   if(!a || !b) return false;
   return ['v', 's', 'e', 'a', 'f'].every(k => String(a[k] || '') === String(b[k] || ''));
 }
+// Ünvanda id mətn kimi saxlanılır, layihələrin id-si isə rəqəmdir
+const projByKey = (id) => id ? projects.find(p => String(p.id) === String(id)) : null;
+const normName = (s) => String(s || '').toLocaleLowerCase('az').replace(/\s+/g, ' ').trim();
+// Köhnə qeydlərdə ünvan yoxdur: ekran açarından və ekranın adından ("Layihələr / <layihənin adı>") tapırıq
+function appLegacyRoute(screenKey, label){
+  const keys = String(screenKey || '').split('|'), parts = String(label || '').split(' / ');
+  const v = (keys[0] || '').replace(/^view-/, '');
+  if(!v) return null;
+  const name = normName(parts[1]);
+  const byName = (list) => name ? list.find(p => normName(p.ad) === name) : null;
+  if(v === 'layihe' && keys.indexOf('altDetailWrap') >= 0){
+    const a = byName(altList());
+    if(a) return { v, s: 'alt', e: String(a.parentId), a: String(a.id) };
+  }
+  if(v === 'layihe' && keys.indexOf('esasDetailWrap') >= 0){
+    const p = byName(esasList());
+    if(p) return { v, s: 'esas', e: String(p.id) };
+  }
+  if(v === 'aile' && keys.indexOf('personWrap') >= 0){
+    const p = byName(AILELER);
+    if(p) return { v, s: 'person', f: String(p.fin) };
+  }
+  // Konkret layihə tapılmadı (adı dəyişib və s.) — yalnız bölmə (appRoute ilə eyni formatda)
+  return v === 'layihe' ? { v, s: 'list' } : { v };
+}
 // Ünvana keçir. done(true/false) — keçid alındımı
 function appGoRoute(r, done){
   done = done || function(){};
@@ -2150,8 +2175,9 @@ function appGoRoute(r, done){
     $all('.overlay.active').forEach(o => { if(!o.closest('#qx') && o.id !== pageModal) o.classList.remove('active'); });
     if(r.v === 'layihe'){
       activateView('layihe');
-      if(r.s === 'alt' && r.a && projectById(r.a)) openAltDetail(r.a);
-      else if((r.s === 'esas' || r.s === 'alt') && r.e && projectById(r.e)) openEsasDetail(r.e);
+      const alt = r.s === 'alt' && projByKey(r.a), esas = projByKey(r.e);
+      if(alt) openAltDetail(alt.id);
+      else if((r.s === 'esas' || r.s === 'alt') && esas) openEsasDetail(esas.id);
       else showLayiheList();
     } else if(r.v === 'aile'){
       if(r.s === 'person' && r.f && regPerson(r.f)) openPerson(r.f);
@@ -4699,11 +4725,15 @@ renderAll();
   // Qeydin yazıldığı konkret səhifə (bölmə + layihə / iştirakçı) — bax: appRoute()
   function curRoute(){ return typeof appRoute === 'function' ? appRoute() : null; }
   function routeOf(n){
-    if (!n || !n.route) return null;
-    if (typeof n.route === 'object') return n.route;
-    try{ return JSON.parse(n.route); }catch(e){ return null; }
+    if (!n) return null;
+    if (n.route && typeof n.route === 'object') return n.route;
+    if (n.route){ try{ return JSON.parse(n.route); }catch(e){} }
+    return legacyRoute(n);
   }
-  // Köhnə qeydlərdə ünvan yoxdur — onlar əvvəlki kimi ekran açarı ilə göstərilir
+  // Köhnə qeydlərdə ünvan yoxdur — ekran açarından və ekranın adından tapırıq
+  function legacyRoute(n){
+    return typeof appLegacyRoute === 'function' ? appLegacyRoute(n.screenKey, n.screen) : null;
+  }
   function onThisPage(n){
     var r = routeOf(n);
     return !r || typeof sameRoute !== 'function' || sameRoute(r, curRoute());
