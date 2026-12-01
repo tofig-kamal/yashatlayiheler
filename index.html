@@ -2123,6 +2123,48 @@ function goToAlt(id){
   openAltDetail(id);
 }
 
+// ---------- Qeydlər üçün ünvan ----------
+// Qeyd yazılanda hansı səhifədə (bölmə + konkret layihə / iştirakçı) olduğumuzu yadda saxlayırıq,
+// qeydin üstünə klikləyəndə həmin səhifəni yenidən açırıq.
+function appRoute(){
+  const view = document.querySelector('.view.active');
+  const r = { v: view ? view.id.replace(/^view-/, '') : '' };
+  if(r.v === 'layihe'){
+    r.s = screen;
+    if(currentEsasId) r.e = String(currentEsasId);
+    if(currentAltId) r.a = String(currentAltId);
+  } else if(r.v === 'aile' && personFin){
+    r.s = 'person'; r.f = String(personFin);
+  }
+  return r;
+}
+function sameRoute(a, b){
+  if(!a || !b) return false;
+  return ['v', 's', 'e', 'a', 'f'].every(k => String(a[k] || '') === String(b[k] || ''));
+}
+// Ünvana keçir. done(true/false) — keçid alındımı
+function appGoRoute(r, done){
+  done = done || function(){};
+  if(!r || !r.v || !canView(r.v)){ done(false); return; }
+  const go = () => {
+    $all('.overlay.active').forEach(o => { if(!o.closest('#qx') && o.id !== pageModal) o.classList.remove('active'); });
+    if(r.v === 'layihe'){
+      activateView('layihe');
+      if(r.s === 'alt' && r.a && projectById(r.a)) openAltDetail(r.a);
+      else if((r.s === 'esas' || r.s === 'alt') && r.e && projectById(r.e)) openEsasDetail(r.e);
+      else showLayiheList();
+    } else if(r.v === 'aile'){
+      if(r.s === 'person' && r.f && regPerson(r.f)) openPerson(r.f);
+      else { activateView('aile'); showAileList(); }
+    } else activateView(r.v);
+    done(true);
+  };
+  // Yadda saxlanılmamış forma varsa, əvvəlcə soruşuruq ("Ləğv et" basılsa, keçid olmur)
+  const dirty = (pageModal && isDirty(pageModal)) ? pageModal : Object.keys(FORM_SAVE).find(isDirty);
+  if(dirty){ guardLeave(dirty, go); return; }
+  go();
+}
+
 // =====================================================================
 //  CƏDVƏL SÜTUN FİLTRLƏRİ (başlıq altında: axtarış, seçim, tarix aralığı)
 // =====================================================================
@@ -4654,6 +4696,18 @@ renderAll();
     return parts.join(' > ');
   }
   function find(sel){ try{ return sel ? document.querySelector(sel) : null; }catch(e){ return null; } }
+  // Qeydin yazıldığı konkret səhifə (bölmə + layihə / iştirakçı) — bax: appRoute()
+  function curRoute(){ return typeof appRoute === 'function' ? appRoute() : null; }
+  function routeOf(n){
+    if (!n || !n.route) return null;
+    if (typeof n.route === 'object') return n.route;
+    try{ return JSON.parse(n.route); }catch(e){ return null; }
+  }
+  // Köhnə qeydlərdə ünvan yoxdur — onlar əvvəlki kimi ekran açarı ilə göstərilir
+  function onThisPage(n){
+    var r = routeOf(n);
+    return !r || typeof sameRoute !== 'function' || sameRoute(r, curRoute());
+  }
   function anchorPoint(a, x, y){
     var r = a.getBoundingClientRect();
     return { x: r.left + r.width * x / 100, y: r.top + r.height * y / 100 };
@@ -4688,7 +4742,7 @@ renderAll();
       selector: cssPath(a),
       x: Math.round((e.clientX - r.left) / r.width * 10000) / 100,
       y: Math.round((e.clientY - r.top) / r.height * 10000) / 100,
-      screenKey: ctx.key, screen: ctx.label
+      screenKey: ctx.key, screen: ctx.label, route: curRoute()
     };
     $('qx-comp-text').value = '';
     show($('qx-comp'), true);
@@ -4779,7 +4833,7 @@ renderAll();
     roots().forEach(function(n){
       var el = S.pins[n.id]; if (!el) return;
       var it = { el: el, n: n, p: null };
-      if (n.screenKey === S.ctx.key && (passes(n) || n.id === S.openId)){
+      if (n.screenKey === S.ctx.key && onThisPage(n) && (passes(n) || n.id === S.openId)){
         var a = find(n.selector);
         if (a && visible(a)){ it.p = anchorPoint(a, n.x, n.y); it.a = a; }
       }
@@ -4871,9 +4925,9 @@ renderAll();
       selector: cssPath(a),
       x: Math.round((pt.x - r.left) / r.width * 10000) / 100,
       y: Math.round((pt.y - r.top) / r.height * 10000) / 100,
-      screenKey: ctx.key, screen: ctx.label
+      screenKey: ctx.key, screen: ctx.label, route: curRoute()
     };
-    var old = { selector: n.selector, x: n.x, y: n.y, screenKey: n.screenKey, screen: n.screen };
+    var old = { selector: n.selector, x: n.x, y: n.y, screenKey: n.screenKey, screen: n.screen, route: n.route };
     Object.assign(n, pos); renderPanel();
     run('moveNote', S.token, n.id, pos).then(function(){ toast('Qeydin yeri dəyişdi'); })
       .catch(function(err){ Object.assign(n, old); refreshAll(); toast(err.message); });
@@ -5035,7 +5089,7 @@ renderAll();
     $('qx-count').textContent = all.filter(function(n){ return n.status !== DONE; }).length;
     var ctxKey = context().key;
     var list = all.map(function(n, i){ return { n: n, num: i + 1 }; })
-      .filter(function(o){ return passes(o.n) && (!S.onlyHere || o.n.screenKey === ctxKey); })
+      .filter(function(o){ return passes(o.n) && (!S.onlyHere || (o.n.screenKey === ctxKey && onThisPage(o.n))); })
       .reverse();
     var box = $('qx-list');
     if (!list.length){
@@ -5062,21 +5116,34 @@ renderAll();
   function focusNote(id){
     var n = byId(id); if (!n) return;
     var tryOpen = function(){
-      if (n.screenKey !== context().key) return false;
+      if (n.screenKey !== context().key || !onThisPage(n)) return false;
       var a = find(n.selector);
       if (!a || !visible(a)) return false;
       a.scrollIntoView({ block: 'center', behavior: 'smooth' });
       setTimeout(function(){ openPop(n.id, true); }, 350);
       return true;
     };
+    var after = function(){
+      setTimeout(function(){
+        layout();
+        if (!tryOpen()) toast(/modal:/.test(n.screenKey)
+          ? 'Bu qeyd pəncərədə yazılıb: ' + n.screen + '. Həmin pəncərəni açın, pin görünəcək.'
+          : 'Bu qeyd başqa ekrandadır: ' + n.screen + '. Həmin ekranı açın, pin görünəcək.');
+      }, 300);
+    };
     if (tryOpen()) return;
-    // Başqa bölmədədirsə, menyudan həmin bölməyə keçməyə çalışırıq
+    closePop();
+    var r = routeOf(n);
+    if (r && typeof appGoRoute === 'function'){
+      // Qeydin yazıldığı konkret səhifəni açırıq (bölmə + layihə / alt layihə / iştirakçı)
+      appGoRoute(r, function(ok){ if (ok) after(); else toast('Bu qeydin səhifəsini açmaq olmur: ' + n.screen); });
+      return;
+    }
+    // Köhnə qeyd (ünvansız): menyudan həmin bölməyə keçməyə çalışırıq
     var view = n.screenKey.split('|')[0].replace(/^view-/, '');
     var nav = view && document.querySelector('.nav-item[data-view="' + view + '"]');
     if (nav && !nav.classList.contains('active')) nav.click();
-    setTimeout(function(){
-      if (!tryOpen()) toast('Bu qeyd başqa ekrandadır: ' + n.screen + '. Həmin ekranı açın, pin görünəcək.');
-    }, 300);
+    after();
   }
 
   /* ---------- Klaviatura ---------- */

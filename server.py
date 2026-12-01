@@ -35,7 +35,7 @@ SH_USERS, SH_NOTES, SH_LOG = 'İstifadəçilər', 'Qeydlər', 'Log'
 OPEN, DONE, DELETED = 'Açıq', 'Həll edildi', 'Silindi'
 
 # Qeydlər vərəqinin sütunları (1-dən başlayır)
-C_ID, C_PARENT, C_DATE, C_LOGIN, C_NAME, C_TEXT, C_SCREEN, C_KEY, C_SEL, C_X, C_Y, C_STATUS, C_EDITED = range(1, 14)
+C_ID, C_PARENT, C_DATE, C_LOGIN, C_NAME, C_TEXT, C_SCREEN, C_KEY, C_SEL, C_X, C_Y, C_STATUS, C_EDITED, C_ROUTE = range(1, 15)
 
 LOCK = threading.Lock()
 SESSIONS = {}  # token -> user dict
@@ -133,7 +133,17 @@ def note_from_row(ws, r):
         'login': g(C_LOGIN) or '', 'name': g(C_NAME) or '', 'text': g(C_TEXT) or '',
         'screen': g(C_SCREEN) or '', 'screenKey': g(C_KEY) or '', 'selector': g(C_SEL) or '',
         'x': g(C_X), 'y': g(C_Y), 'status': g(C_STATUS) or OPEN, 'edited': iso(g(C_EDITED)),
+        'route': g(C_ROUTE) or '',
     }
+
+
+def route_text(ws, route):
+    """Qeydin səhifə ünvanı (bölmə + layihə / iştirakçı) JSON mətni kimi saxlanılır."""
+    if ws.cell(1, C_ROUTE).value in (None, ''):
+        ws.cell(1, C_ROUTE, 'Ünvan').font = Font(bold=True)
+    if not route:
+        return None
+    return route if isinstance(route, str) else json.dumps(route, ensure_ascii=False)
 
 
 def find_note(ws, note_id):
@@ -212,7 +222,7 @@ def a_addNote(token, data):
     parent = data.get('parentId') or None
     append(ws, [nid, parent, datetime.now(), user['login'], user['name'], text,
                 data.get('screen'), data.get('screenKey'), data.get('selector'),
-                data.get('x'), data.get('y'), OPEN, None])
+                data.get('x'), data.get('y'), OPEN, None, route_text(ws, data.get('route'))])
     log(wb, user, 'Cavab yazıldı' if parent else 'Qeyd yaradıldı', nid, None, text)
     save(wb)
     return note_from_row(ws, last_row(ws))
@@ -255,6 +265,7 @@ def a_moveNote(token, nid, pos):
     old = pos_text(g(C_SCREEN), g(C_SEL), g(C_X), g(C_Y))
     for c, k in ((C_SCREEN, 'screen'), (C_KEY, 'screenKey'), (C_SEL, 'selector'), (C_X, 'x'), (C_Y, 'y')):
         ws.cell(r, c, pos.get(k))
+    ws.cell(r, C_ROUTE, route_text(ws, pos.get('route')))
     log(wb, user, 'Yeri dəyişdi', nid, old, pos_text(pos.get('screen'), pos.get('selector'), pos.get('x'), pos.get('y')))
     save(wb)
     return True
