@@ -2126,9 +2126,29 @@ function goToAlt(id){
 // ---------- Qeydlər üçün ünvan ----------
 // Qeyd yazılanda hansı səhifədə (bölmə + konkret layihə / iştirakçı) olduğumuzu yadda saxlayırıq,
 // qeydin üstünə klikləyəndə həmin səhifəni yenidən açırıq.
+// Açıq pəncərələri (forma, tarixçə və s.) hansı düymənin açdığını da yadda saxlayırıq ki, onları da açaq.
+const overlayOpener = {};
+const openOverlays = () => $all('.overlay.active').filter(o => !o.closest('#qx')).map(o => o.id);
+document.addEventListener('click', (e) => {
+  if(e.target.closest('#qx')) return;
+  const t = e.target.closest('[data-act], button[id]');
+  if(!t) return;
+  const op = t.dataset.act ? { act: t.dataset.act, id: t.dataset.id || '' } : { btn: t.id };
+  const before = openOverlays();
+  setTimeout(() => openOverlays().forEach(id => {
+    if(before.indexOf(id) < 0) overlayOpener[id] = Object.assign({ t: Date.now() }, op);
+  }), 0);
+}, true);
+// Yeni forma pəncərələri — düyməsi tapılmasa (və ya köhnə qeyddə) birbaşa açılır
+const NEW_FORM_OPEN = {
+  modalEsas: () => openEsasModal(null),
+  modalAlt: () => openAltModal(null),
+  modalXerc: () => openXercModal(null),
+};
+const roleFor = (v) => canView(v) ? role : Object.keys(ROLE_VIEWS).find(r => ROLE_VIEWS[r].includes(v));
 function appRoute(){
   const view = document.querySelector('.view.active');
-  const r = { v: view ? view.id.replace(/^view-/, '') : '' };
+  const r = { v: view ? view.id.replace(/^view-/, '') : '', r: role };
   if(r.v === 'layihe'){
     r.s = screen;
     if(currentEsasId) r.e = String(currentEsasId);
@@ -2136,7 +2156,27 @@ function appRoute(){
   } else if(r.v === 'aile' && personFin){
     r.s = 'person'; r.f = String(personFin);
   }
+  const m = openOverlays().map(id => {
+    const o = overlayOpener[id] || {}, h = $('#' + id).querySelector('h3');
+    const x = { id: id, t: o.t || 0 };
+    if(o.act){ x.act = o.act; x.arg = o.id; } else if(o.btn) x.btn = o.btn;
+    if(h && /^Yeni\b/.test(h.textContent.trim())) x.n = 1;   // yeni yaradılan forma
+    return x;
+  }).sort((a, b) => a.t - b.t).map(x => { delete x.t; return x; });
+  if(m.length) r.m = m;
   return r;
+}
+// Pəncərəni yenidən açır: əvvəlcə onu açan düyməni basırıq, olmasa — əməliyyatı birbaşa çağırırıq
+function reopenOverlay(m){
+  if(m.act){
+    const el = $all('[data-act="' + CSS.escape(m.act) + '"]')
+      .find(x => String(x.dataset.id || '') === String(m.arg || '') && !x.closest('#qx'));
+    if(el){ el.click(); }
+    else if(ACTIONS[m.act]){ const a = m.arg; ACTIONS[m.act](/^\d+$/.test(a) ? Number(a) : a); }
+  } else if(m.btn && document.getElementById(m.btn) && document.getElementById(m.btn).getClientRects().length){
+    document.getElementById(m.btn).click();
+  } else if(m.n && NEW_FORM_OPEN[m.id]) NEW_FORM_OPEN[m.id]();
+  return $('#' + m.id).classList.contains('active');
 }
 function sameRoute(a, b){
   if(!a || !b) return false;
@@ -2150,7 +2190,17 @@ function appLegacyRoute(screenKey, label){
   const keys = String(screenKey || '').split('|'), parts = String(label || '').split(' / ');
   const v = (keys[0] || '').replace(/^view-/, '');
   if(!v) return null;
-  const name = normName(parts[1]);
+  const r = legacyPage(v, keys, normName(parts[1]));
+  // Pəncərələr: "modal:<id>". Köhnə qeydlərdə düymə məlum deyil — yalnız yeni forma ("Yeni ...") açıla bilər
+  const isNew = parts.some(p => /^Yeni\b/.test(p.trim()));
+  const m = keys.filter(k => k.indexOf('modal:') === 0).map(k => {
+    const id = k.slice(6);
+    return isNew && NEW_FORM_OPEN[id] ? { id: id, n: 1 } : { id: id };
+  });
+  if(m.length) r.m = m;
+  return r;
+}
+function legacyPage(v, keys, name){
   const byName = (list) => name ? list.find(p => normName(p.ad) === name) : null;
   if(v === 'layihe' && keys.indexOf('altDetailWrap') >= 0){
     const a = byName(altList());
@@ -2170,8 +2220,16 @@ function appLegacyRoute(screenKey, label){
 // Ünvana keçir. done(true/false) — keçid alındımı
 function appGoRoute(r, done){
   done = done || function(){};
-  if(!r || !r.v || !canView(r.v)){ done(false); return; }
+  if(!r || !r.v){ done(false); return; }
+  // Bölmə başqa roldadırsa (məs. Ümumi Təyinatlı Xərclər — Maliyyə), rolu dəyişirik
+  const want = (r.r && (ROLE_VIEWS[r.r] || []).includes(r.v)) ? r.r : roleFor(r.v);
+  if(!want){ done(false); return; }
   const go = () => {
+    if(want !== role){
+      const rb = document.querySelector('.role-toggle button[data-role="' + want + '"]');
+      if(rb) rb.click();
+    }
+    if(!canView(r.v)){ done(false); return; }
     $all('.overlay.active').forEach(o => { if(!o.closest('#qx') && o.id !== pageModal) o.classList.remove('active'); });
     if(r.v === 'layihe'){
       activateView('layihe');
@@ -2183,7 +2241,9 @@ function appGoRoute(r, done){
       if(r.s === 'person' && r.f && regPerson(r.f)) openPerson(r.f);
       else { activateView('aile'); showAileList(); }
     } else activateView(r.v);
-    done(true);
+    // Qeyd pəncərədə yazılıbsa, pəncərəni də açırıq (iç-içə pəncərələr açılma ardıcıllığı ilə)
+    const opened = (r.m || []).every(m => openOverlays().indexOf(m.id) >= 0 || reopenOverlay(m));
+    done(true, opened);
   };
   // Yadda saxlanılmamış forma varsa, əvvəlcə soruşuruq ("Ləğv et" basılsa, keçid olmur)
   const dirty = (pageModal && isDirty(pageModal)) ? pageModal : Object.keys(FORM_SAVE).find(isDirty);
