@@ -8,3 +8,9 @@ __pycache__/
 
 # Apps Script kodu ilkin parolu (DEFAULT_PASSWORD) saxlayır — public repoya getməməlidir
 apps-script/Code.gs
+
+# Onlayn Apps Script layihəsinin ehtiyat nüsxələri (Code.js parol saxlayır)
+apps-script/online-backup-*/
+
+# Lokal ehtiyat nüsxələr (parol hash-ləri var)
+layiheler.backup-*.xlsx
