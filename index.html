@@ -283,6 +283,9 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   .src-amount{display:none;align-items:center;gap:8px;}
   .src-row.on .src-amount{display:flex;}
   .src-amount input{max-width:220px;}
+  #modalXerc.gen .xerc-proj-only, #modalXerc:not(.gen) .xerc-gen-only{display:none;}
+  /* Sponsor / Tərəfdaş cəmi: yalnız göstərilir, klik, fokus, yazmaq olmur */
+  .inp.sum-lock{pointer-events:none;user-select:none;cursor:default;background:#f4f6f9;color:var(--text,#1f2937);opacity:1;-webkit-text-fill-color:currentColor;font-weight:700;}
   .src-amount .cur{color:var(--muted);font-size:12.5px;font-weight:600;}
   .src-row .src-off{color:var(--muted);font-size:12px;}
   .src-row.on .src-off{display:none;}
@@ -530,24 +533,27 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   .badge-kat-y{background:#b5651d;color:#fff;}
   .hist-table td.qeyd b{font-weight:600;}
   /* Redaktə — ətraflı baxış kimi səhifədə (sol — ad, sağ — xana) */
-  #editWrap .overlay{position:static;display:block;background:none;padding:0;overflow:visible;z-index:auto;}
-  #editWrap .modal{max-width:none;box-shadow:none;border-radius:0;}
-  #editWrap .modal-header{padding:0 0 14px;border:none;}
-  #editWrap .modal-header h3{font-size:19px;font-weight:400;color:#333;}
-  #editWrap .modal-close{display:none;}
-  #editWrap .modal-body{max-height:none;overflow:visible;padding:0;}
+  #editWrap .overlay,#pageWrap .overlay{position:static;display:block;background:none;padding:0;overflow:visible;z-index:auto;}
+  #editWrap .modal,#pageWrap .modal{max-width:none;box-shadow:none;border-radius:0;}
+  #editWrap .modal-header,#pageWrap .modal-header{padding:0 0 14px;border:none;}
+  #editWrap .modal-header h3,#pageWrap .modal-header h3{font-size:19px;font-weight:400;color:#333;}
+  #editWrap .modal-close,#pageWrap .modal-close{display:none;}
+  /* bəzi pəncərələrdə inline max-width / max-height var — səhifədə tam en və hündürlük */
+  #pageWrap .modal{max-width:none !important;width:100%;}
+  #pageWrap .modal-body{max-height:none !important;}
+  #editWrap .modal-body,#pageWrap .modal-body{max-height:none;overflow:visible;padding:0;}
   #editWrap #modalEsas .modal-body{border:1px solid var(--border);}
-  #editWrap .form-section{border:1px solid var(--border);margin:0 0 16px;padding:0;}
-  #editWrap .form-section + .form-section{padding-top:0;border-top:1px solid var(--border);}
-  #editWrap .form-section-title{padding:13px 15px;margin:0;font-size:16px;font-weight:400;color:#333;border-bottom:1px solid var(--border);}
-  #editWrap .form-section-sub{padding:10px 15px 0;margin:0;}
-  #editWrap .form-section > :not(.form-section-title):not(.form-section-sub):not(.form-grid){margin:12px 15px;}
-  #editWrap .form-grid{display:block;}
-  #editWrap .form-field{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:6px;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);}
-  #editWrap .form-grid .form-field:last-child{border-bottom:none;}
-  #editWrap .form-field > label{grid-column:1;font-weight:400;font-size:12.5px;color:#333;}
-  #editWrap .form-field > :not(label){grid-column:2;}
-  #editWrap .modal-footer{padding:16px 0 4px;border:none;justify-content:flex-start;position:sticky;bottom:0;background:#fff;z-index:2;}
+  #editWrap .form-section,#pageWrap .form-section{border:1px solid var(--border);margin:0 0 16px;padding:0;}
+  #editWrap .form-section + .form-section,#pageWrap .form-section + .form-section{padding-top:0;border-top:1px solid var(--border);}
+  #editWrap .form-section-title,#pageWrap .form-section-title{padding:13px 15px;margin:0;font-size:16px;font-weight:400;color:#333;border-bottom:1px solid var(--border);}
+  #editWrap .form-section-sub,#pageWrap .form-section-sub{padding:10px 15px 0;margin:0;}
+  #editWrap .form-section > :not(.form-section-title):not(.form-section-sub):not(.form-grid),#pageWrap .form-section > :not(.form-section-title):not(.form-section-sub):not(.form-grid){margin:12px 15px;}
+  #editWrap .form-grid,#pageWrap .form-grid{display:block;}
+  #editWrap .form-field,#pageWrap .form-field{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:6px;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);}
+  #editWrap .form-grid .form-field:last-child,#pageWrap .form-grid .form-field:last-child{border-bottom:none;}
+  #editWrap .form-field > label,#pageWrap .form-field > label{grid-column:1;font-weight:400;font-size:12.5px;color:#333;}
+  #editWrap .form-field > :not(label),#pageWrap .form-field > :not(label){grid-column:2;}
+  #editWrap .modal-footer,#pageWrap .modal-footer{padding:16px 0 4px;border:none;justify-content:flex-start;position:sticky;bottom:0;background:#fff;z-index:2;}
 
   /* ================= YAŞAT admin (Admin.Web — Limitless/Bootstrap 4) üslubu ================= */
   :root{--blue:#2196F3;--blue-dark:#1E88E5;--navy:#293a50;--bg:#f5f5f5;--border:#ddd;--text:#333;--muted:#999;
@@ -591,7 +597,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   .card-head{background:#fff;padding:.8rem 1rem;border-bottom:0;}
   .card-head h4{font-size:.9375rem;font-weight:400;}
   .admin-note{margin:0 1rem .8rem;border-radius:.1875rem;font-size:.75rem;}
-  #esasDetailWrap,#altDetailWrap,#personWrap,#editWrap{padding:1rem 1.25rem 1.25rem;}
+  #esasDetailWrap,#altDetailWrap,#personWrap,#editWrap,#pageWrap{padding:1rem 1.25rem 1.25rem;}
   #esasDetailWrap .card,#personWrap .card{border:1px solid var(--card-b);border-radius:.1875rem;}
   .detail-back{font-weight:500;font-size:.8125rem;}
   .detail-back i{font-size:1rem;}
@@ -924,6 +930,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-export" id="btnXercExport"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
+          <button class="btn btn-primary btn-labeled" id="btnNewGenXerc" style="display:none;"><b class="lb"><i class="icon-add"></i></b><span>Yeni ümumi təyinatlı xərc yarat</span></button>
         </div>
       </div>
 
@@ -950,6 +957,28 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
               </tr>
             </thead>
             <tbody id="xercProjBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Layihə formalaşdırılmadan daxil edilən ümumi təyinatlı xərclər (məs. geri qaytarılma) -->
+      <div class="card">
+        <div class="card-head"><h4>Layihəsiz ümumi təyinatlı xərclər <span style="color:var(--muted);font-weight:500;font-size:12.5px;">(məs: geri qaytarılmış vəsait)</span></h4></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">№</th>
+                <th>Xərcin təyinatı</th>
+                <th>Detallı təsvir</th>
+                <th class="num">Məbləğ (AZN)</th>
+                <th>Sənəd</th>
+                <th>Daxil edilib</th>
+                <th>Status</th>
+                <th style="width:56px;" title="Əməliyyat"><i class="icon-menu-open2"></i></th>
+              </tr>
+            </thead>
+            <tbody id="xercGenBody"></tbody>
           </table>
         </div>
       </div>
@@ -995,11 +1024,11 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
           <table>
             <thead>
               <tr>
-                <th>FİN</th>
-                <th>Ad Soyad</th>
+                <th>Şəhid / Əlillik</th>
                 <th>Kateqoriya</th>
                 <th>Qohumluq</th>
-                <th>Şəhid / Əlillik</th>
+                <th>FİN</th>
+                <th>Ad Soyad</th>
                 <th>Cins</th>
                 <th>Təvəllüd</th>
                 <th>Yaş</th>
@@ -1183,12 +1212,12 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
           <div class="src-row" data-src="sponsor">
             <label class="pill"><input type="checkbox" value="sponsor"> Sponsor</label>
             <span class="src-off">Seçilməyib</span>
-            <div class="src-amount"><input type="number" class="inp" id="fSrcSponsor" min="0" step="0.01" placeholder="Məbləğ"><span class="cur">AZN</span><span class="req" title="Seçiləndə məcburidir">*</span></div>
+            <div class="src-amount"><input type="number" id="fSrcSponsor" min="0" step="0.01" placeholder="Cəm" class="inp sum-lock" readonly disabled tabindex="-1" title="Aşağıdakı sponsorların məbləğlərinin cəmi — avtomatik hesablanır"><span class="cur">AZN</span></div>
           </div>
           <div class="src-row" data-src="terefdas">
             <label class="pill"><input type="checkbox" value="terefdas"> Tərəfdaş</label>
             <span class="src-off">Seçilməyib</span>
-            <div class="src-amount"><input type="number" class="inp" id="fSrcTerefdas" min="0" step="0.01" placeholder="Məbləğ"><span class="cur">AZN</span></div>
+            <div class="src-amount"><input type="number" id="fSrcTerefdas" min="0" step="0.01" placeholder="Cəm" class="inp sum-lock" readonly disabled tabindex="-1" title="Aşağıdakı tərəfdaşların məbləğlərinin cəmi — avtomatik hesablanır"><span class="cur">AZN</span></div>
           </div>
         </div>
         <div class="info-note" id="altMaliyyeNote"></div>
@@ -1213,7 +1242,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
 
       <div class="form-section">
         <div class="form-section-title">İştirakçılar, əməkdaşlar və könüllülər</div>
-        <div class="form-section-sub">Hər siyahıya FİN ilə və ya Excel ilə əlavə olunur; ad soyad bazadan avtomatik gəlir. Hər sətir üçün qeyd yazmaq olar (məcburi deyil). Siyahıda 5-dən çox nəfər olanda ayrıca pəncərədə səhifə-səhifə açılır. Mövcud layihədən iştirakçını silərkən səbəb yazılır. Yaş təvəllüdə görə layihənin başlama tarixinə hesablanır və sabitlənir.</div>
+        <div class="form-section-sub">Hər siyahıya FİN ilə və ya Excel ilə əlavə olunur; ad soyad bazadan avtomatik gəlir. Siyahıda 5-dən çox nəfər olanda ayrıca pəncərədə səhifə-səhifə açılır. Mövcud layihədən iştirakçını silərkən səbəb yazılır. Yaş təvəllüdə görə layihənin başlama tarixinə hesablanır və sabitlənir.</div>
         <div class="sub-block">
           <label>İştirakçılar <span class="opt">(şəhid ailələri və yaralılar bazasından)</span></label>
           <div id="repIstirakciHead"></div>
@@ -1263,7 +1292,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
       <div class="form-section">
         <div class="form-section-title">Sənədlər</div>
         <div class="form-field full">
-          <label>Sənədin növü <span class="opt">(əvvəlcə növü seçin)</span></label>
+          <label>Sənədin növü <span class="req" title="Sənəd yükləmək üçün məcburidir">*</span> <span class="opt">(əvvəlcə növü seçin)</span></label>
           <select id="fDocNov">
             <option value="">— Seçin —</option>
             <option value="Müqavilə">Müqavilə</option>
@@ -1337,6 +1366,12 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   </div>
 </div>
 
+<!-- Pop-up əvəzinə səhifə kimi açılan formalar üçün qab (açıq olan bölmənin içinə köçürülür) -->
+<div id="pageWrap" style="display:none;">
+  <div class="detail-back" id="btnPageBack"><i class="icon-arrow-left8"></i> Geri qayıt</div>
+  <div id="pageSlot"></div>
+</div>
+
 <!-- MODAL: Ödəniş (Maliyyə) -->
 <div class="overlay" id="modalXerc" style="z-index:58;">
   <div class="modal wide">
@@ -1348,13 +1383,18 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-field full">
+        <div class="form-field full xerc-proj-only">
           <label>Layihə <span class="req" title="Məcburi xana">*</span></label>
           <select id="fXercLayihe"></select>
           <div class="hint" id="xercNoHint"></div>
         </div>
+        <div class="form-field full xerc-gen-only">
+          <label>Xərcin təyinatı <span class="req" title="Məcburi xana">*</span></label>
+          <input type="text" id="fXercTeyinat" list="xercTeyinatList" placeholder="Məs: Geri qaytarılma" autocomplete="off">
+          <datalist id="xercTeyinatList"></datalist>
+        </div>
         <div class="form-field full">
-          <label>Xərcin detallı təsviri</label>
+          <label>Xərcin detallı təsviri <span class="req" title="Məcburi xana">*</span></label>
           <textarea id="fXercTesvir" placeholder="Xərc haqqında ətraflı izah"></textarea>
         </div>
         <div class="form-field full">
@@ -1366,26 +1406,26 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
           </div>
           <input type="file" id="fXercQebz" accept=".pdf,.jpg,.jpeg,.png" multiple style="display:none;">
         </div>
-        <div class="form-field">
+        <div class="form-field xerc-proj-only">
           <label>Ödəmə tarixi <span class="req" title="Məcburi xana">*</span></label>
           <input type="date" id="fXercTarix">
         </div>
-        <div class="form-field">
+        <div class="form-field xerc-proj-only">
           <label>İcraçının adı</label>
           <input type="text" id="fXercIcraci" placeholder="Ad Soyad">
         </div>
-        <div class="form-field">
+        <div class="form-field xerc-proj-only">
           <label>YAŞAT Fondu tərəfindən ödənilən (AZN)</label>
           <input type="number" id="fXercYasat" placeholder="0.00" step="0.01">
         </div>
-        <div class="form-field">
+        <div class="form-field xerc-proj-only">
           <label>ƏDV (AZN)</label>
           <input type="number" id="fXercEdv" placeholder="0.00" step="0.01">
         </div>
         <div class="form-field full">
-          <label>Ümumi (AZN) <span class="req" title="Məcburi xana">*</span></label>
+          <label><span id="xercUmumiLabel">Ümumi (AZN)</span> <span class="req" title="Məcburi xana">*</span></label>
           <input type="number" id="fXercUmumi" placeholder="0.00" step="0.01">
-          <div class="hint">YAŞAT Fondu tərəfindən ödənilən + ƏDV cəmi avtomatik hesablanır, lazım olsa dəyişə bilərsiniz.</div>
+          <div class="hint xerc-proj-only">YAŞAT Fondu tərəfindən ödənilən + ƏDV cəmi avtomatik hesablanır, lazım olsa dəyişə bilərsiniz.</div>
         </div>
       </div>
     </div>
@@ -1810,7 +1850,10 @@ const statusBadge = (st) => { const s = STATUS[st] || STATUS.davam; return `<spa
 const odenisBadge = (st) => st === 'tesdiqlendi' ? '<span class="badge badge-approved">✓ Təsdiqləndi</span>' : '<span class="badge badge-pending">Təsdiqlənməyib</span>';
 
 const odenislerOf = (id) => expenses.filter(e => e.layiheId === id).sort((a, b) => a.id - b.id);
-const odenisNo = (e) => odenislerOf(e.layiheId).findIndex(x => x.id === e.id) + 1;
+// Layihəsiz ümumi təyinatlı xərc: layiheId yoxdur, "teyinat" sahəsi var (məs. Geri qaytarılma)
+const isGenXerc = (e) => !e.layiheId;
+const genXercler = () => expenses.filter(isGenXerc).sort((a, b) => a.id - b.id);
+const odenisNo = (e) => isGenXerc(e) ? genXercler().findIndex(x => x.id === e.id) + 1 : odenislerOf(e.layiheId).findIndex(x => x.id === e.id) + 1;
 const odenisCem = (list) => list.reduce((s, e) => s + (Number(e.umumi) || 0), 0);
 // Layihə üzrə ödənilən: layihə bitəndə bütün ödənişlərin cəmi (yekun ödəniş), əks halda təsdiqlənmiş ödənişlərin cəmi
 const odenilib = (id) => { const a = projectById(id); return a && a.yekunOdenis ? Number(a.yekunOdenis.cem) || 0 : odenisCem(odenislerOf(id).filter(e => e.status === 'tesdiqlendi')); };
@@ -1824,9 +1867,11 @@ function showToast(text){
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.remove('show'), 2800);
 }
-function openModal(id){ $('#' + id).classList.add('active'); snapForm(id); }
+function openModal(id){ if(PAGE_MODALS.has(id)) return openGenPage(id); $('#' + id).classList.add('active'); snapForm(id); }
 function closeModal(id){
   if(id === 'modalRepList'){ closeRepList(); return; }
+  if(genPage && genPage.id === id){ closeGenPage(); return; }
+  if(genPage && genPage.stack.includes(id)){ genPage.stack = genPage.stack.filter(x => x !== id); return; }
   if(pageModal === id){
     showWrap(screen);
     // Səhifədə qalaraq yadda saxlanılıbsa, arxadakı ətraflı baxış köhnə qalmasın
@@ -1847,6 +1892,55 @@ function openAsPage(id){
   ov.classList.add('active');
   snapForm(id);
   window.scrollTo(0, 0);
+}
+
+// Yeni əsas layihədən başqa formalar (ödəniş, ümumi təyinatlı xərc, iştirakçı) pop-up deyil, açıq bölmənin içində səhifə kimi açılır
+let genPage = null;   // { id, stack: [əvvəlki səhifələr], hidden: [[el, display], ...] }
+// Pop-up deyil, səhifə kimi açılan pəncərələr (Tarixçə, təsdiq, bildiriş, fayla baxış, Yeni Əsas Layihə pop-up qalır)
+const PAGE_MODALS = new Set(['modalXerc', 'modalReg', 'modalProj', 'modalView', 'modalYekun', 'modalBitir', 'modalGeri', 'modalHesabat']);
+const toBody = (el) => { const qx = document.getElementById('qx'); if(qx && qx.parentNode === document.body) document.body.insertBefore(el, qx); else document.body.appendChild(el); };
+function showInSlot(id){
+  const ov = $('#' + id);
+  $('#pageSlot').appendChild(ov);
+  ov.classList.add('active');
+  pageModal = id;
+}
+function openGenPage(id){
+  if(genPage && genPage.id === id){ $('#' + id).classList.add('active'); snapForm(id); return; }   // eyni səhifə yenilənir
+  if(genPage){
+    // Səhifənin içindən başqa səhifə açılır (məs. Ətraflı bax → Ödəniş əlavə et): əvvəlkini yadda saxlayırıq
+    const prev = $('#' + genPage.id); prev.classList.remove('active'); toBody(prev);
+    genPage.stack = genPage.stack.filter(x => x !== id).concat(genPage.id);
+    genPage.id = id;
+  } else {
+    const view = document.querySelector('.view.active');
+    const wrap = $('#pageWrap');
+    const hidden = [...view.children].filter(el => el !== wrap).map(el => [el, el.style.display]);
+    hidden.forEach(([el]) => el.style.display = 'none');
+    view.appendChild(wrap); wrap.style.display = '';
+    genPage = { id, stack: [], hidden };
+  }
+  showInSlot(id);
+  snapForm(id);
+  window.scrollTo(0, 0);
+}
+// all = true: bütün açıq səhifələr bağlanır (başqa bölməyə keçəndə); əks halda əvvəlki səhifəyə qayıdılır
+function closeGenPage(all){
+  if(!genPage) return;
+  const ov = $('#' + genPage.id);
+  ov.classList.remove('active'); toBody(ov);
+  if(!all && genPage.stack.length){
+    genPage.id = genPage.stack.pop();
+    showInSlot(genPage.id);
+    if(genPage.id === 'modalProj' && projViewId) openProjView(projViewId);   // ödəniş və s. dəyişibsə, baxış yenilənsin
+    window.scrollTo(0, 0);
+    return;
+  }
+  const wrap = $('#pageWrap');
+  wrap.style.display = 'none'; toBody(wrap);
+  genPage.hidden.forEach(([el, d]) => el.style.display = d);
+  pageModal = null;
+  genPage = null;
 }
 
 // ---------- Yadda saxlanılmamış dəyişikliklər ----------
@@ -1886,7 +1980,7 @@ $('#btnUnsCancel').addEventListener('click', () => { unsaved = null; closeModal(
 document.addEventListener('click', (e) => {
   if(!pageModal || !isDirty(pageModal)) return;
   const t = e.target.closest('.nav-item, .role-toggle button, [data-act], #btnBackToLayihe, #btnBackToEsas, #btnBackToAile');
-  if(!t || t.closest('#editWrap') || t.closest('#qx') || t.closest('.overlay')) return;
+  if(!t || t.closest('#editWrap') || t.closest('#pageWrap') || t.closest('#qx') || t.closest('.overlay')) return;
   e.preventDefault(); e.stopImmediatePropagation();
   $('#topMenu').classList.remove('open');
   guardLeave(pageModal, () => t.click());
@@ -1896,7 +1990,8 @@ window.addEventListener('beforeunload', (e) => {
   if(Object.keys(FORM_SAVE).some(isDirty)){ e.preventDefault(); e.returnValue = ''; }
 });
 $all('[data-close]').forEach(btn => btn.addEventListener('click', () => guardLeave(btn.dataset.close)));
-$all('.overlay').forEach(ov => ov.addEventListener('click', (e) => { if(e.target === ov && pageModal !== ov.id) guardLeave(ov.id); }));
+// Pəncərədən kənara (arxa fona) klik pəncərəni BAĞLAMIR — yalnız X / Bağla düymələri ilə bağlanır.
+// (Əvvəl mətni mouse ilə seçib kənarda buraxanda forma bağlanmağa çalışırdı.)
 
 function confirmAction(title, text, action, btnText, btnClass){
   $('#confirmTitle').textContent = title;
@@ -2118,6 +2213,7 @@ function applyRoleViews(){
 }
 function activateView(v){
   if(!canView(v)) return;  // rolun görmədiyi bölməyə keçid olmur
+  if(genPage) closeGenPage(true);
   $all('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.view === v));
   $all('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
 }
@@ -2144,7 +2240,7 @@ document.addEventListener('click', (e) => {
 });
 
 function showWrap(which){
-  if(which !== 'edit' && pageModal){
+  if(which !== 'edit' && pageModal && !genPage){
     const ov = $('#' + pageModal);
     ov.classList.remove('active');
     // Formu səhifəyə qaytarırıq. #qx (rəy qatı) body-nin birbaşa övladı olmaya bilər — onda insertBefore xəta verirdi
@@ -2166,8 +2262,10 @@ function showLayiheList(){
 }
 $('#btnBackToLayihe').addEventListener('click', showLayiheList);
 $('#btnEditBack').addEventListener('click', () => { if(pageModal) guardLeave(pageModal); });
+$('#btnPageBack').addEventListener('click', () => { if(genPage) guardLeave(genPage.id); });
 $('#btnBackToEsas').addEventListener('click', () => currentEsasId ? openEsasDetail(currentEsasId) : showLayiheList());
 function goToAlt(id){
+  if(genPage) closeGenPage(true);
   $all('.overlay.active').forEach(o => o.classList.remove('active'));
   activateView('layihe');
   openAltDetail(id);
@@ -2579,13 +2677,17 @@ $('#btnSaveEsas').addEventListener('click', () => {
 // =====================================================================
 let A = null; // formun müvəqqəti vəziyyəti
 const blankAlt = () => ({ silinme: {}, yerler: [], ehate: [], istirakci: [], imtina: [], emekdas: [], konullu: [], sponsor: [], terefdasOrg: [], senedler: [] });
-const blankOrg = () => ({ voen: '', ad: '', tohfe: 'Maliyyə' });
-const FIN_COL = { k: 'fin', l: 'FİN', ph: 'FİN', w: '110px', fin: true };
+const blankOrg = () => ({ voen: '', mebleg: '', ad: '', tohfe: 'Maliyyə' });
+const isMaliyye = (r) => (r.tohfe || 'Maliyyə') === 'Maliyyə';
+// Məbləğ: yalnız rəqəm və bir onluq nöqtə (vergül nöqtəyə çevrilir), ən çox 2 onluq rəqəm
+const cleanMebleg = (v) => { v = String(v).replace(',', '.').replace(/[^0-9.]/g, ''); const i = v.indexOf('.'); if(i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 2); return v; };
+const FIN_COL = { k: 'fin', l: 'FİN', ph: 'FİN', w: '110px', fin: true, req: true };
 const ORG_COLS = [
   { k: 'voen', l: 'VÖEN', ph: '10 rəqəm', w: '130px', voen: true },
-  { k: 'ad', l: 'Təşkilatın adı (redaktə etmək olar)', ph: 'bazada varsa avtomatik gəlir, yoxdursa əllə yazın', w: '1fr' },
+  { k: 'ad', l: 'Təşkilatın adı (redaktə etmək olar)', req: true, ph: 'bazada varsa avtomatik gəlir, yoxdursa əllə yazın', w: '1fr' },
   { k: 'tohfe', l: 'Töhfə növü', w: '150px', opts: TOHFE },
-  { k: 'tesvir', l: 'Nə verilir (əşya / xidmət)', ph: 'Məs: 200 ədəd məktəb çantası', w: '1.3fr', onlyIf: (r) => (r.tohfe || 'Maliyyə') !== 'Maliyyə', offPh: 'Maliyyə — məbləğ yuxarıda' },
+  // Töhfə "Maliyyə"dirsə bu xanaya məbləğ (yalnız rəqəm) yazılır, digər növlərdə — nə verildiyi
+  { k: 'tesvir', l: 'Məbləğ (AZN) / Nə verilir', req: true, ph: 'Məs: 200 ədəd məktəb çantası', w: '1.3fr', maliyyeMebleg: true },
 ];
 const REP = {
   istirakci: { box: 'repIstirakci', head: 'repIstirakciHead', empty: 'İştirakçı əlavə edilməyib', cols: [
@@ -2595,21 +2697,21 @@ const REP = {
     { k: 'cins', l: 'Cins', ph: '—', ro: true, w: '72px' },
     { k: 'tevellud', l: 'Təvəllüd', ph: '—', ro: true, w: '100px', show: fmtDateOrEmpty },
     { k: 'yas', l: 'Yaş', ph: '—', ro: true, w: '56px' },
-    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd (məcburi deyil)', w: '1.3fr' } ] },
+    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd', w: '1.3fr' } ] },
   imtina: { box: 'repImtina', head: 'repImtinaHead', empty: 'İmtina edən iştirakçı yoxdur', cols: [
     FIN_COL,
     { k: 'ad', l: 'Ad Soyad', ph: 'avtomatik', ro: true, w: '1.3fr' },
     { k: 'cins', l: 'Cins', ph: '—', ro: true, w: '72px' },
     { k: 'tevellud', l: 'Təvəllüd', ph: '—', ro: true, w: '100px', show: fmtDateOrEmpty },
     { k: 'sebeb', l: 'İmtina səbəbi', ph: 'Səbəb', w: '1.2fr' },
-    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd (məcburi deyil)', w: '1.2fr' } ] },
+    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd', w: '1.2fr' } ] },
   konullu: { box: 'repKonullu', head: 'repKonulluHead', empty: 'Könüllü əlavə edilməyib', cols: [
     FIN_COL, { k: 'seriya', l: 'Seriya', ph: 'AA1234567', w: '120px', seriya: true },
-    { k: 'ad', l: 'Ad Soyad', ph: 'bazadan və ya əllə', w: '1fr' }, { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd (məcburi deyil)', w: '1.3fr' } ] },
+    { k: 'ad', l: 'Ad Soyad', ph: 'bazadan və ya əllə', w: '1fr', req: true }, { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd', w: '1.3fr' } ] },
   emekdas: { box: 'repEmekdas', head: 'repEmekdasHead', empty: 'Əməkdaş əlavə edilməyib', cols: [
     FIN_COL,
     { k: 'ad', l: 'Ad Soyad', ph: 'avtomatik', ro: true, w: '1.5fr' },
-    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd (məcburi deyil)', w: '1.5fr' } ] },
+    { k: 'qeyd', l: 'Qeyd', ph: 'Qeyd', w: '1.5fr' } ] },
   sponsor: { box: 'repSponsor', head: 'repSponsorHead', empty: 'Sponsor əlavə edilməyib', cols: ORG_COLS },
   terefdasOrg: { box: 'repTerefdasOrg', head: 'repTerefdasOrgHead', empty: 'Tərəfdaş əlavə edilməyib', cols: ORG_COLS },
 };
@@ -2617,6 +2719,8 @@ const REP = {
 function cellHtml(key, i, c, r){
   const id = `${key}:${i}:${c.k}`;
   if(c.opts) return `<select class="inp" data-rep="${id}">${c.opts.map(o => `<option ${r[c.k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  if(c.maliyyeMebleg && isMaliyye(r))
+    return `<input class="inp" data-rep="${key}:${i}:mebleg" value="${esc(r.mebleg ?? '')}" placeholder="Məbləğ, AZN (yalnız rəqəm)" inputmode="decimal" autocomplete="off">`;
   if(c.onlyIf && !c.onlyIf(r)) return `<input class="inp" data-rep="${id}" value="" placeholder="${esc(c.offPh || '—')}" disabled tabindex="-1">`;
   const val = c.show ? c.show(r[c.k]) : (r[c.k] ?? '');
   const extra = (c.ro ? ' readonly tabindex="-1"' : '') + (c.fin ? ' maxlength="7" style="text-transform:uppercase;"' : '') + (c.voen ? ' maxlength="10" inputmode="numeric"' : '') + (c.seriya ? ' maxlength="11" style="text-transform:uppercase;"' : '');
@@ -2627,7 +2731,7 @@ const REP_PAGED = { istirakci: 'İştirakçılar', imtina: 'İmtina edən iştir
 const REP_INLINE_MAX = 5, REP_PAGE_SIZE = 10;
 const repList = { key: null, page: 1 };
 const repTpl = (key) => REP[key].cols.map(c => c.w || '1fr').join(' ');
-const repHeadHtml = (key) => `<div class="repeater-head" style="grid-template-columns:${repTpl(key)};">${REP[key].cols.map(c => `<span>${c.l}</span>`).join('')}</div>`;
+const repHeadHtml = (key) => `<div class="repeater-head" style="grid-template-columns:${repTpl(key)};">${REP[key].cols.map(c => `<span>${c.l}${c.req ? ' <span class="req" title="Məcburi xana">*</span>' : ''}</span>`).join('')}</div>`;
 const repRowHtml = (key, r, i) => `
     <div class="repeater-row">
       <div class="rep-grid" style="grid-template-columns:${repTpl(key)};">${REP[key].cols.map(c => cellHtml(key, i, c, r)).join('')}</div>
@@ -2647,6 +2751,20 @@ function renderRep(key){
     box.innerHTML = rows.length ? rows.map((r, i) => repRowHtml(key, r, i)).join('') : `<div class="repeater-empty">${def.empty}</div>`;
   }
   if(repListOpen(key)) renderRepList();
+  if(ORG_SUM[key]) syncOrgSum();
+}
+// Yuxarıdakı Sponsor / Tərəfdaş məbləği = aşağıdakı təşkilatların məbləğlərinin cəmi (avtomatik)
+const ORG_SUM = { sponsor: '#fSrcSponsor', terefdasOrg: '#fSrcTerefdas' };
+// Yalnız "Maliyyə" töhfəli təşkilatların məbləği toplanır
+const orgCem = (rows) => Math.round((rows || []).filter(isMaliyye).reduce((s, r) => s + (Number(r.mebleg) || 0), 0) * 100) / 100;
+function syncOrgSum(){
+  if(!A) return;
+  Object.entries(ORG_SUM).forEach(([key, sel]) => {
+    const inp = $(sel), cem = orgCem(A[key]);
+    inp.value = cem ? cem : (A[key].some(r => isMaliyye(r) && r.mebleg !== '' && r.mebleg != null) ? 0 : '');
+    inp.classList.remove('invalid');
+  });
+  syncSrc();
 }
 function renderRepList(){
   const key = repList.key, rows = A[key] || [];
@@ -2702,6 +2820,7 @@ function onRepInput(el){
   if(k === 'fin'){ v = v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 7); if(el.value !== v) el.value = v; }
   if(k === 'voen'){ v = v.replace(/\D/g, '').slice(0, 10); if(el.value !== v) el.value = v; }
   if(k === 'seriya'){ v = v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 11); if(el.value !== v) el.value = v; }
+  if(k === 'mebleg'){ v = cleanMebleg(v); if(el.value !== v) el.value = v; }
   row[k] = v;
 
   if(k === 'fin'){
@@ -2746,8 +2865,11 @@ function onRepInput(el){
     else if(v.length < 10 && row.adAuto){ row.ad = ''; row.adAuto = false; setCell(key, i, 'ad', ''); }
   }
   if((key === 'sponsor' || key === 'terefdasOrg') && k === 'ad') row.adAuto = false;
+  if(k === 'mebleg' && ORG_SUM[key]){ el.classList.remove('invalid'); syncOrgSum(); }
   if((key === 'sponsor' || key === 'terefdasOrg') && k === 'tohfe'){
-    renderRep(key);
+    if(v !== 'Maliyyə') row.mebleg = '';   // məbləğ yalnız Maliyyə töhfəsi üçündür
+    renderRep(key);                        // cəm də yenidən hesablanır
+    if(v === 'Maliyyə'){ const m = document.querySelector(`[data-rep="${key}:${i}:mebleg"]`); if(m) m.focus(); }
     if(v !== 'Maliyyə'){ const t = document.querySelector(`[data-rep="${key}:${i}:tesvir"]`); if(t) t.focus(); }
   }
 }
@@ -2913,25 +3035,33 @@ function makeMs(id, stateKey){
   search.addEventListener('keydown', e => {
     if(e.key === 'Backspace' && !search.value && A[stateKey].length){ A[stateKey].pop(); render(); }
     if(e.key === 'Escape' || e.key === 'Tab') root.classList.remove('open');
-    if(e.key === 'Enter'){ e.preventDefault(); const add = drop.querySelector('[data-ms-add]'); if(add) add.click(); }
+    if(e.key === 'Enter'){
+      e.preventDefault(); if(!q()) return;
+      const add = drop.querySelector('[data-ms-add]');
+      if(add){ add.click(); return; }
+      const first = drop.querySelector('input[value]:not(:checked)');
+      if(first){ first.checked = true; first.dispatchEvent(new Event('change', { bubbles: true })); }
+      else { search.value = ''; renderDrop(); }
+    }
   });
   drop.addEventListener('change', e => {
     const cb = e.target; if(cb.type !== 'checkbox') return;
     if(cb.hasAttribute('data-ms-all')){
       const vis = [...drop.querySelectorAll('input[value]')].map(i => i.value);
       A[stateKey] = cb.checked ? [...new Set([...A[stateKey], ...vis])] : A[stateKey].filter(y => !vis.includes(y));
-      renderChips(); renderDrop(); return;
+      search.value = ''; renderChips(); renderDrop(); search.focus(); return;
     }
     if(cb.checked){ if(!A[stateKey].includes(cb.value)) A[stateKey].push(cb.value); }
     else A[stateKey] = A[stateKey].filter(y => y !== cb.value);
-    renderChips(); renderDrop();
+    // seçimdən sonra axtarış mətnini təmizlə ki, inputda yazılan söz qalmasın
+    search.value = ''; renderChips(); renderDrop(); search.focus();
   });
   drop.addEventListener('click', e => {
     if(!e.target.closest('[data-ms-add]')) return;
     const ad = q(), olke = $('#fAltOlke').value;
     yerElaveEt(olke, ad);
     if(!A[stateKey].includes(ad)) A[stateKey].push(ad);
-    search.value = ''; renderChips(); renderDrop();
+    search.value = ''; renderChips(); renderDrop(); search.focus();
     showToast(`"${ad}" ${olke} siyahısına əlavə edildi`);
   });
   return { root, render, reset: () => { search.value = ''; root.classList.remove('open'); renderChips(); } };
@@ -2971,7 +3101,11 @@ function syncSrc(){
 $all('#srcList .src-amount input').forEach(inp => inp.addEventListener('input', syncSrc));
 $all('#srcList input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
   syncSrc();
-  if(cb.checked) $(SRC_INPUT[cb.value]).focus();
+  if(!cb.checked) return;
+  // Sponsor / Tərəfdaş: məbləğ aşağıda hər təşkilat üçün yazılır — ilk boş VÖEN sahəsinə keçirik
+  const orgKey = { sponsor: 'sponsor', terefdas: 'terefdasOrg' }[cb.value];
+  if(orgKey){ const v = $(`#${REP[orgKey].box} input[data-rep$=":voen"]`); if(v) v.focus(); }
+  else $(SRC_INPUT[cb.value]).focus();
 }));
 
 // ---------- Sənədlər ----------
@@ -3058,6 +3192,11 @@ function openAltModal(id){
   if(a){
     A.sponsor = (a.sponsorlar || []).map(r => ({ ...r }));
     A.terefdasOrg = (a.terefdaslar || []).map(r => ({ ...r }));
+    // Köhnə layihələr: təşkilat məbləği yox idi, yalnız ümumi məbləğ var idi — tək təşkilat varsa, məbləği ona yazırıq
+    [['sponsor', 'sponsor'], ['terefdasOrg', 'terefdas']].forEach(([key, mk]) => {
+      const rows = A[key].filter(isMaliyye), umumi = Number((a.maliyye || {})[mk]) || 0;
+      if(rows.length === 1 && umumi > 0 && !(Number(rows[0].mebleg) > 0)) rows[0].mebleg = umumi;
+    });
     A.istirakci = (a.istirakcilar || []).map(r => ({ ...r }));
     A.emekdas = (a.emekdaslar || []).map(r => ({ ...r }));
     A.imtina = (a.imtinaEdenler || []).map(r => ({ ...r }));
@@ -3088,12 +3227,22 @@ function saveAlt(stay){
     if(!(s.k in src)) continue;
     const n = Number(src[s.k]);
     if(s.k === 'terefdas' && !(n < 0)){ $(SRC_INPUT[s.k]).classList.remove('invalid'); maliyye[s.k] = n || 0; continue; }
-    if(!(n > 0)){ showToast(`${s.l} üçün məbləğ daxil edin`); $(SRC_INPUT[s.k]).classList.add('invalid'); $(SRC_INPUT[s.k]).focus(); return; }
+    if(!(n > 0)){
+      if(s.k === 'sponsor'){
+        const m = $all('#repSponsor input[data-rep$=":mebleg"]:not([disabled])');
+        showToast(m.length ? 'Sponsor: "Maliyyə" töhfəli təşkilatların məbləğini daxil edin (yuxarıdakı cəm avtomatik hesablanır)'
+                           : 'Sponsor: ən azı bir təşkilatın töhfə növü "Maliyyə" olmalı və məbləği yazılmalıdır');
+        m.forEach(i => { if(!(Number(i.value) > 0)) i.classList.add('invalid'); });
+        if(m[0]) m[0].focus();
+        return;
+      }
+      showToast(`${s.l} üçün məbləğ daxil edin`); $(SRC_INPUT[s.k]).classList.add('invalid'); $(SRC_INPUT[s.k]).focus(); return;
+    }
     $(SRC_INPUT[s.k]).classList.remove('invalid');
     maliyye[s.k] = n;
   }
   const cleanOrg = (rows) => rows.filter(r => (r.ad || '').trim() || r.voen).map(r => { const tohfe = r.tohfe || 'Maliyyə';
-    return { voen: r.voen || '', ad: (r.ad || '').trim(), tohfe, tesvir: tohfe === 'Maliyyə' ? '' : (r.tesvir || '').trim() }; });
+    return { voen: r.voen || '', mebleg: tohfe === 'Maliyyə' && Number(r.mebleg) > 0 ? Number(r.mebleg) : '', ad: (r.ad || '').trim(), tohfe, tesvir: tohfe === 'Maliyyə' ? '' : (r.tesvir || '').trim() }; });
   const sponsorlar = 'sponsor' in maliyye ? cleanOrg(A.sponsor) : [];
   const terefdaslar = 'terefdas' in maliyye ? cleanOrg(A.terefdasOrg) : [];
   for(const [rows, label, need] of [[sponsorlar, 'Sponsor', 'sponsor' in maliyye], [terefdaslar, 'Tərəfdaş', 'terefdas' in maliyye]]){
@@ -3182,7 +3331,7 @@ const kimdir = () => { const u = window.QX_USER; return u ? String(u.name).toLoc
 const rolAdi = () => role === 'maliyye' ? 'Maliyyə' : 'Layihə';
 const nowStamp = () => { const d = new Date(), z = (x) => String(x).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
 const listOf = (arr, fn) => (arr || []).map(fn).filter(Boolean);
-const orgStr = (r) => `${r.ad}${r.voen ? ' (' + r.voen + ')' : ''} — ${r.tohfe}${r.tesvir ? ': ' + r.tesvir : ''}`;
+const orgStr = (r) => `${r.ad}${r.voen ? ' (' + r.voen + ')' : ''}${Number(r.mebleg) > 0 ? ' — ' + fmt(r.mebleg) + ' AZN' : ''} — ${r.tohfe}${r.tesvir ? ': ' + r.tesvir : ''}`;
 const finStr = (r) => `${r.ad || ''} (${r.fin})`;
 const ESAS_FIELDS = [
   { l: 'Ad', v: (a) => a.ad },
@@ -3261,7 +3410,8 @@ const inReg = (fin) => AILELER.some(p => p.fin === fin);
 
 function paymentActions(e){
   const a = projectById(e.layiheId);
-  const can = role === 'maliyye' && a && a.status === 'maliyyede' && e.status !== 'tesdiqlendi';
+  // Layihəsiz (ümumi təyinatlı) xərc layihə statusundan asılı deyil
+  const can = role === 'maliyye' && e.status !== 'tesdiqlendi' && (isGenXerc(e) || (a && a.status === 'maliyyede'));
   return rowMenu([
     ddItem('view-expense', e.id, ICON.eye, 'Ətraflı bax'),
     can ? ddItem('approve-payment', e.id, ICON.check, 'Ödənişi təsdiqlə', 'ok') : '',
@@ -3282,7 +3432,7 @@ const qebzLink = (e) => {
 };
 function orgTable(rows){
   if(!rows || !rows.length) return '<span class="v muted-v">—</span>';
-  return `<table class="mini-table"><thead><tr><th>VÖEN</th><th>Təşkilat</th><th>Töhfə</th><th>Nə verilir</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.voen) || '—'}</td><td>${esc(r.ad)}</td><td>${esc(r.tohfe)}</td><td>${esc(r.tesvir) || '—'}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="mini-table"><thead><tr><th>VÖEN</th><th>Təşkilat</th><th>Töhfə</th><th>Məbləğ / Nə verilir</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.voen) || '—'}</td><td>${esc(r.ad)}</td><td>${esc(r.tohfe)}</td><td>${isMaliyye(r) ? (Number(r.mebleg) > 0 ? fmt(r.mebleg) + ' AZN' : '—') : (esc(r.tesvir) || '—')}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function openAltDetail(id){
@@ -3512,8 +3662,8 @@ $('#btnBitirConfirm').addEventListener('click', () => {
   const a = projectById(bitirId); if(!a) return;
   const sec = odenislerOf(a.id);
   if(!sec.length){ showToast('Layihənin heç bir ödənişi yoxdur — əvvəlcə ödəniş əlavə edin'); return; }
-  const cekYox = sec.find(e => !e.qebz);
-  if(cekYox){ showToast(`Ödəniş ${odenisNo(cekYox)}: sənəd (çek) yüklənməyib — əvvəlcə yükləyin və ya ödənişi silin`); return; }
+  const tesvirsiz = sec.find(e => e.status !== 'tesdiqlendi' && !(e.tesvir || '').trim());
+  if(tesvirsiz){ showToast(`Ödəniş ${odenisNo(tesvirsiz)}: xərcin detallı təsviri yazılmayıb — əvvəlcə redaktə edib yazın`); return; }
   const tesvir = $('#fBitirTesvir').value.trim();
   if(!tesvir){ $('#fBitirTesvir').classList.add('invalid'); showToast('Ümumi xərcin təyinatını yazın'); $('#fBitirTesvir').focus(); return; }
   const cem = odenisCem(sec);
@@ -3579,6 +3729,7 @@ function renderXercView(){
     ? 'Maliyyə rejimi: layihə üzrə ödənişləri (təsvir, tarix, məbləğ, ƏDV, sənəd) daxil edin. Sonda “Layihəni bitir” ilə ümumi xərcin təyinatını yazın — bütün ödənişlərin cəmi layihə üçün ümumi ödənilən məbləğ kimi yadda saxlanılır.'
     : 'Bu bölmə yalnız məlumat üçündür. Ödənişli layihə “Təsdiq et və maliyyəyə göndər” ilə buraya düşür; ödənişləri daxil edib layihəni Maliyyə tamamlayır.';
 
+  renderXercGen();
   $('#xercProjBody').innerHTML = projs.map(a => {
     const list = odenislerOf(a.id), parent = projectById(a.parentId);
     const tesdiq = list.filter(e => e.status === 'tesdiqlendi').length;
@@ -3608,6 +3759,24 @@ function renderXercView(){
   }).join('') || `<tr><td colspan="9"><div class="empty sm">${allProjs.length ? 'Filtrə uyğun nəticə yoxdur' : 'Maliyyəyə göndərilmiş layihə yoxdur'}</div></td></tr>`;
 }
 
+function renderXercGen(){
+  const list = genXercler();
+  $('#btnNewGenXerc').style.display = role === 'maliyye' ? '' : 'none';
+  $('#xercGenBody').innerHTML = list.map((e, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(e.teyinat) || '—'}</b></td>
+      <td>${esc(e.tesvir) || '—'}</td>
+      <td class="num">${fmt(e.umumi)}</td>
+      <td>${qebzLink(e)}</td>
+      <td>${fmtDate(e.tarix)}</td>
+      <td>${odenisBadge(e.status)}</td>
+      <td>${paymentActions(e)}</td>
+    </tr>`).join('')
+    + (list.length ? `<tr class="xerc-sub-total"><td colspan="3" style="text-align:right;">Cəmi:</td><td class="num"><b>${fmt(odenisCem(list))}</b></td><td colspan="4"></td></tr>` : '')
+    || `<tr><td colspan="8"><div class="empty sm">Layihəsiz ümumi təyinatlı xərc yoxdur${role === 'maliyye' ? ' — “Yeni ümumi təyinatlı xərc yarat” düyməsi ilə əlavə edin' : ''}</div></td></tr>`;
+}
+$('#btnNewGenXerc').addEventListener('click', () => openXercModal(null, null, true));
+
 // Maliyyə səhifəsində görünən hər iki cədvəlin Excel ixracı
 $('#btnXercExport').addEventListener('click', () => {
   const projs = xercFilteredProjs();   // ekranda görünən (filtrlənmiş) sətirlər ixrac olunur
@@ -3621,11 +3790,14 @@ $('#btnXercExport').addEventListener('click', () => {
     return [e.id, p ? p.ad : '', 'Ödəniş ' + odenisNo(e), e.tesvir || '', e.qebz || '', fmtDateOrEmpty(e.tarix),
       e.icraci || '', Number(e.yasat) || 0, Number(e.edv) || 0, Number(e.umumi) || 0, e.status === 'tesdiqlendi' ? 'Təsdiqləndi' : 'Təsdiqlənməyib'];
   });
-  if(!prow.length && !erow.length){ showToast('İxrac üçün məlumat yoxdur'); return; }
+  const grow = genXercler().map((e, i) => [i + 1, e.teyinat || '', e.tesvir || '', Number(e.umumi) || 0, e.qebz || '', fmtDateOrEmpty(e.tarix),
+    e.status === 'tesdiqlendi' ? 'Təsdiqləndi' : 'Təsdiqlənməyib']);
+  if(!prow.length && !erow.length && !grow.length){ showToast('İxrac üçün məlumat yoxdur'); return; }
   const name = 'maliyye_xercler_' + todayISO();
   downloadBlob(name + '.xlsx', XL.build([
     { name: 'Layihələr', headers: ['ID', 'Əsas layihə', 'Layihə', 'Mənbə', 'Plan məbləği (AZN)', 'Ödənilib (AZN)', 'Təsdiqlənmiş ödəniş', 'Status'], rows: prow },
     { name: 'Ödənişlər', headers: ['ID', 'Layihə', 'Ödəniş №', 'Təsvir', 'Sənəd (çek)', 'Ödəmə tarixi', 'İcraçı', 'YAŞAT Fondu (AZN)', 'ƏDV (AZN)', 'Ümumi (AZN)', 'Status'], rows: erow },
+    { name: 'Layihəsiz xərclər', headers: ['№', 'Xərcin təyinatı', 'Detallı təsvir', 'Məbləğ (AZN)', 'Sənəd', 'Daxil edilib', 'Status'], rows: grow },
   ]));
   showToast('Fayl yükləndi: ' + name + '.xlsx');
 });
@@ -3639,18 +3811,27 @@ function updateBadge(){
 
 // ---------- Ödəniş forması (təsvir, sənəd, tarix, icraçı, YAŞAT Fondu, ƏDV, ümumi) ----------
 let xercFiles = [];
-function openXercModal(id, projId){
+let xercGen = false;   // true: layihəsiz ümumi təyinatlı xərc (təyinat, təsvir, məbləğ, sənəd)
+function openXercModal(id, projId, gen){
   if(role !== 'maliyye'){ showToast('Ödənişləri yalnız Maliyyə rejimində daxil etmək olar'); return; }
   const e = id ? expenses.find(x => x.id === id) : null;
   if(e && e.status === 'tesdiqlendi'){ showToast('Təsdiqlənmiş ödəniş dəyişdirilə bilməz'); return; }
   editingExpenseId = id; $('#fXercQebz').value = '';
+  xercGen = e ? isGenXerc(e) : !!gen;
+  $('#modalXerc').classList.toggle('gen', xercGen);
+  $('#xercUmumiLabel').textContent = xercGen ? 'Məbləğ (AZN)' : 'Ümumi (AZN)';
+  $('#fXercTeyinat').value = e ? (e.teyinat || '') : '';
+  $('#fXercTeyinat').classList.remove('invalid');
+  const teyinatlar = [...new Set(['Geri qaytarılma', ...genXercler().map(x => x.teyinat).filter(Boolean)])];
+  $('#xercTeyinatList').innerHTML = teyinatlar.map(t => `<option value="${esc(t)}"></option>`).join('');
   const list = altList().filter(p => p.status === 'maliyyede');
   $('#fXercLayihe').innerHTML = list.map(p => `<option value="${p.id}">${esc(p.ad)}</option>`).join('') || '<option value="">Maliyyəyə göndərilmiş layihə yoxdur</option>';
   $('#xercNoHint').textContent = list.length ? '' : 'Layihə rolu “Təsdiq et və maliyyəyə göndər” etdikdən sonra layihə burada görünəcək.';
   $('#fXercLayihe').disabled = !!e;
-  $('#modalXercTitle').textContent = e ? `Ödəniş ${odenisNo(e)} — redaktə` : 'Yeni ödəniş';
+  $('#modalXercTitle').textContent = xercGen ? (e ? `Ümumi təyinatlı xərc ${odenisNo(e)} — redaktə` : 'Yeni ümumi təyinatlı xərc')
+                                            : (e ? `Ödəniş ${odenisNo(e)} — redaktə` : 'Yeni ödəniş');
   if(e) $('#fXercLayihe').value = e.layiheId; else if(projId) $('#fXercLayihe').value = projId;
-  $('#fXercTesvir').value = e ? (e.tesvir || '') : '';
+  $('#fXercTesvir').value = e ? (e.tesvir || '') : ''; $('#fXercTesvir').classList.remove('invalid');
   $('#fXercTarix').value = e ? (e.tarix || '') : '';
   $('#fXercIcraci').value = e ? (e.icraci || '') : '';
   $('#fXercYasat').value = e ? (e.yasat || '') : '';
@@ -3658,7 +3839,8 @@ function openXercModal(id, projId){
   $('#fXercUmumi').value = e ? (e.umumi || '') : '';
   xercFiles = qebzList(e).map(d => ({ ...d }));
   renderXercFiles();
-  openModal('modalXerc');
+  openGenPage('modalXerc');
+  if(xercGen) setTimeout(() => $('#fXercTeyinat').focus(), 50);
 }
 function renderXercFiles(){
   $('#xercFiles').innerHTML = xercFiles.map((d, i) => `
@@ -3687,14 +3869,16 @@ function recalcUmumi(){
 $('#fXercYasat').addEventListener('input', recalcUmumi);
 $('#fXercEdv').addEventListener('input', recalcUmumi);
 function saveXerc(approve){
+  if(xercGen) return saveGenXerc(approve);
   const e = editingExpenseId ? expenses.find(x => x.id === editingExpenseId) : null;
   const layiheId = e ? e.layiheId : Number($('#fXercLayihe').value);
   if(!layiheId){ showToast('Maliyyəyə göndərilmiş layihə seçin'); return; }
+  if(!$('#fXercTesvir').value.trim()){ $('#fXercTesvir').classList.add('invalid'); $('#fXercTesvir').focus(); showToast('Xərcin detallı təsvirini yazın'); return; }
   if(!$('#fXercTarix').value){ showToast('Ödəmə tarixini daxil edin'); return; }
   const umumi = Number($('#fXercUmumi').value) || 0;
   if(!(umumi > 0)){ showToast('Ödənişin məbləğini daxil edin'); $('#fXercUmumi').focus(); return; }
   const qebz = xercFiles.map(d => d.ad).join(QEBZ_SEP);
-  if(approve && !qebz){ showToast('Ödənişi təsdiqləmək üçün sənədi (çeki) yükləyin'); return; }
+  // Çek məcburi deyil: bəzi xərclərin qəbzi olmur — ödəniş çeksiz də təsdiqlənir
   const data = { layiheId, qebz, qebzler: xercFiles.map(d => ({ ...d })), umumi, tesvir: $('#fXercTesvir').value.trim(), tarix: $('#fXercTarix').value,
     icraci: $('#fXercIcraci').value.trim(), yasat: Number($('#fXercYasat').value) || 0, edv: Number($('#fXercEdv').value) || 0 };
   let rec = e;
@@ -3707,17 +3891,38 @@ function saveXerc(approve){
   renderAll();
   showToast(approve ? 'Ödəniş təsdiqləndi' : 'Ödəniş yadda saxlanıldı (hələ təsdiqlənməyib)');
 }
+// Layihəsiz ümumi təyinatlı xərc: yalnız təyinat, detallı təsvir, məbləğ və sənəd (sənəd məcburi deyil)
+function saveGenXerc(approve){
+  const e = editingExpenseId ? expenses.find(x => x.id === editingExpenseId) : null;
+  const teyinat = $('#fXercTeyinat').value.trim();
+  if(!teyinat){ $('#fXercTeyinat').classList.add('invalid'); $('#fXercTeyinat').focus(); showToast('Xərcin təyinatını yazın'); return; }
+  if(!$('#fXercTesvir').value.trim()){ $('#fXercTesvir').classList.add('invalid'); $('#fXercTesvir').focus(); showToast('Xərcin detallı təsvirini yazın'); return; }
+  const umumi = Number($('#fXercUmumi').value) || 0;
+  if(!(umumi > 0)){ showToast('Məbləği daxil edin'); $('#fXercUmumi').focus(); return; }
+  const data = { layiheId: null, teyinat, tesvir: $('#fXercTesvir').value.trim(), umumi,
+    qebz: xercFiles.map(d => d.ad).join(QEBZ_SEP), qebzler: xercFiles.map(d => ({ ...d })) };
+  let rec = e;
+  if(e) Object.assign(e, data);
+  else { rec = { id: nextExpenseId++, status: 'qaralama', tarix: todayISO(), icraci: '', yasat: 0, edv: 0, ...data }; expenses.push(rec); }
+  if(approve){ rec.status = 'tesdiqlendi'; rec.tesdiqTarix = todayISO(); }
+  closeModal('modalXerc');
+  renderAll();
+  showToast(approve ? 'Ümumi təyinatlı xərc təsdiqləndi' : 'Ümumi təyinatlı xərc yadda saxlanıldı (hələ təsdiqlənməyib)');
+}
+$('#fXercTeyinat').addEventListener('input', () => $('#fXercTeyinat').classList.remove('invalid'));
+$('#fXercTesvir').addEventListener('input', () => $('#fXercTesvir').classList.remove('invalid'));
 $('#btnSaveXerc').addEventListener('click', () => saveXerc(false));
 $('#btnSaveApproveXerc').addEventListener('click', () => saveXerc(true));
 function approvePayment(id){
   const e = expenses.find(x => x.id === id); if(!e) return;
-  if(!e.qebz){ showToast('Təsdiq üçün əvvəlcə sənədi (çeki) yükləyin'); openXercModal(id); return; }
+  if(!(e.tesvir || '').trim()){ showToast('Təsdiq üçün əvvəlcə xərcin detallı təsvirini yazın'); openXercModal(id); return; }
   e.status = 'tesdiqlendi'; e.tesdiqTarix = todayISO();
   const lp = projectById(e.layiheId); if(lp) addHistory(lp, 'Ödəniş təsdiqləndi', odenisQeyd(e));
   renderAll(); showToast('Ödəniş təsdiqləndi');
 }
 function deleteExpense(id){
-  confirmAction('Ödəniş silinsin?', 'Bu təsdiqlənməmiş ödəniş qeydi həmişəlik silinəcək.', () => {
+  const e1 = expenses.find(x => x.id === id), gen = e1 && isGenXerc(e1);
+  confirmAction(gen ? 'Xərc silinsin?' : 'Ödəniş silinsin?', gen ? 'Bu təsdiqlənməmiş ümumi təyinatlı xərc həmişəlik silinəcək.' : 'Bu təsdiqlənməmiş ödəniş qeydi həmişəlik silinəcək.', () => {
     const e0 = expenses.find(x => x.id === id), lp = e0 && projectById(e0.layiheId);
     if(lp) addHistory(lp, 'Ödəniş silindi', odenisQeyd(e0));
     expenses = expenses.filter(e => e.id !== id);
@@ -3727,6 +3932,22 @@ function deleteExpense(id){
 function viewExpense(id){
   const e = expenses.find(x => x.id === id); if(!e) return;
   const p = projectById(e.layiheId);
+  if(isGenXerc(e)){
+    $('#viewTitle').textContent = `Ümumi təyinatlı xərc ${odenisNo(e)}`;
+    $('#viewBody').innerHTML = `
+    <div class="info-card" style="margin:0;">
+      <div class="info-grid">
+        ${infoItem('Xərcin təyinatı', esc(e.teyinat) || '—', !e.teyinat)}
+        ${infoItem('Məbləğ', `<b>${fmt(e.umumi)} AZN</b>`)}
+        ${infoItem('Xərcin detallı təsviri', esc(e.tesvir) || '—', !e.tesvir)}
+        ${infoItem('Sənəd', qebzLink(e))}
+        ${infoItem('Daxil edilib', fmtDate(e.tarix))}
+        ${infoItem('Status', `${odenisBadge(e.status)}${e.tesdiqTarix ? ` <span style="color:var(--muted);">${fmtDate(e.tesdiqTarix)}</span>` : ''}`)}
+      </div>
+    </div>`;
+    openModal('modalView');
+    return;
+  }
   $('#viewTitle').textContent = `Ödəniş ${odenisNo(e)}${p ? ' — ' + p.ad : ''}`;
   $('#viewBody').innerHTML = `
     <div class="info-card" style="margin:0;">
@@ -3869,11 +4090,11 @@ function renderAile(){
   $('#aileTableBody').innerHTML = rows.map(p => {
     const s = aileSinif(p), n = personProjects(p.fin).length;
     return `<tr>
-      <td>${esc(p.fin)}</td>
-      <td><span class="link" data-act="person" data-id="${esc(p.fin)}">${esc(p.ad)}</span></td>
+      <td>${esc(sehidVeyaElillik(p))}</td>
       <td>${katBadge(p.kateqoriya)}</td>
       <td>${esc(p.qohumluq) || '—'}</td>
-      <td>${esc(sehidVeyaElillik(p))}</td>
+      <td>${esc(p.fin)}</td>
+      <td><span class="link" data-act="person" data-id="${esc(p.fin)}">${esc(p.ad)}</span></td>
       <td>${esc(p.cins)}</td>
       <td>${fmtDate(p.tevellud)}</td>
       <td>${aileYas(p)}</td>
@@ -3894,10 +4115,10 @@ $('#btnFilterReset').addEventListener('click', () => {
 });
 $all('[data-aile-export]').forEach(b => b.addEventListener('click', () => {
   const list = filteredAile();
-  const headers = ['FİN', 'Ad Soyad', 'Kateqoriya', 'Qohumluq', 'Şəhid', 'Əlillik', 'Cins', 'Təvəllüd', 'Yaş', 'Sinif', 'Region', 'Layihə sayı', 'Layihələr'];
+  const headers = ['Şəhid', 'Əlillik', 'Kateqoriya', 'Qohumluq', 'FİN', 'Ad Soyad', 'Cins', 'Təvəllüd', 'Yaş', 'Sinif', 'Region', 'Layihə sayı', 'Layihələr'];
   const rows = list.map(p => {
     const pr = personProjects(p.fin);
-    return [p.fin, p.ad, p.kateqoriya, p.qohumluq || '', p.sehid || '', p.elillik || '', p.cins, fmtDate(p.tevellud), aileYas(p), aileSinif(p), p.region, pr.length, pr.map(x => x.a.ad).join('; ')];
+    return [p.sehid || '', p.elillik || '', p.kateqoriya, p.qohumluq || '', p.fin, p.ad, p.cins, fmtDate(p.tevellud), aileYas(p), aileSinif(p), p.region, pr.length, pr.map(x => x.a.ad).join('; ')];
   });
   if(b.dataset.aileExport === 'xlsx'){
     // Excel: iştirakçılar və onların layihələri ayrı vərəqlərdə
@@ -3992,7 +4213,7 @@ function openRegModal(fin){
   $('#fRegRegion').value = p ? (p.region || '') : '';
   $('#regRegionList').innerHTML = [...new Set(AILELER.map(x => x.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az')).map(r => `<option value="${esc(r)}">`).join('');
   ['fRegFin', 'fRegAd'].forEach(id => $('#' + id).classList.remove('invalid'));
-  syncRegKat(); openModal('modalReg'); (p ? $('#fRegAd') : $('#fRegFin')).focus();
+  syncRegKat(); openGenPage('modalReg'); (p ? $('#fRegAd') : $('#fRegFin')).focus();
 }
 $('#btnNewReg').addEventListener('click', () => openRegModal(null));
 $('#btnEditReg').addEventListener('click', () => { if(personFin) openRegModal(personFin); });
@@ -4066,8 +4287,8 @@ const REPORT_COLS = [
   { g: 'Layihə ödənişi', k: 'a_sponsor', l: 'Sponsor məbləği (AZN)', v: alt(a => numOrEmpty(a.maliyye?.sponsor)) },
   { g: 'Layihə ödənişi', k: 'a_terefdas', l: 'Tərəfdaş məbləği (AZN)', v: alt(a => numOrEmpty(a.maliyye?.terefdas)) },
   { g: 'Layihə ödənişi', k: 'a_menbeCem', l: 'Mənbələr cəmi (AZN)', v: alt(a => SRC.reduce((s, x) => s + (a.maliyye?.[x.k] || 0), 0)) },
-  { g: 'Layihə ödənişi', k: 'a_sponsorlar', l: 'Sponsorlar (VÖEN — ad — töhfə — nə verilir)', v: alt(a => (a.sponsorlar || []).map(o => [o.voen, o.ad, o.tohfe, o.tesvir].filter(Boolean).join(' — ')).join('; ')) },
-  { g: 'Layihə ödənişi', k: 'a_terefdaslar', l: 'Sosial tərəfdaşlar (VÖEN — ad — töhfə — nə verilir)', v: alt(a => (a.terefdaslar || []).map(o => [o.voen, o.ad, o.tohfe, o.tesvir].filter(Boolean).join(' — ')).join('; ')) },
+  { g: 'Layihə ödənişi', k: 'a_sponsorlar', l: 'Sponsorlar (VÖEN — məbləğ — ad — töhfə — nə verilir)', v: alt(a => (a.sponsorlar || []).map(o => [o.voen, Number(o.mebleg) > 0 ? o.mebleg + ' AZN' : '', o.ad, o.tohfe, o.tesvir].filter(Boolean).join(' — ')).join('; ')) },
+  { g: 'Layihə ödənişi', k: 'a_terefdaslar', l: 'Sosial tərəfdaşlar (VÖEN — məbləğ — ad — töhfə — nə verilir)', v: alt(a => (a.terefdaslar || []).map(o => [o.voen, Number(o.mebleg) > 0 ? o.mebleg + ' AZN' : '', o.ad, o.tohfe, o.tesvir].filter(Boolean).join(' — ')).join('; ')) },
 
   { g: 'İştirakçılar', k: 'a_istSay', l: 'İştirakçı sayı', v: alt(a => (a.istirakcilar || []).length) },
   { g: 'İştirakçılar', k: 'a_istKisi', l: 'Kişi', v: alt(a => (a.istirakcilar || []).filter(r => r.cins === 'Kişi').length) },
@@ -4092,7 +4313,7 @@ const repChecked = new Set(REPORT_COLS.map(c => c.k));
 
 const odStatus = (e) => e.status === 'tesdiqlendi' ? 'Təsdiqləndi' : 'Təsdiqlənməyib';
 // Excel-də hər siyahı ayrıca vərəqdədir: hər element bir sətir, hər sahə ayrı sütun
-const orgCols = { headers: ['VÖEN', 'Təşkilatın adı', 'Töhfə növü', 'Nə verilir'], row: (o) => [o.voen || '', o.ad || '', o.tohfe || '', o.tesvir || ''] };
+const orgCols = { headers: ['VÖEN', 'Məbləğ (AZN)', 'Təşkilatın adı', 'Töhfə növü', 'Nə verilir'], row: (o) => [o.voen || '', Number(o.mebleg) > 0 ? Number(o.mebleg) : '', o.ad || '', o.tohfe || '', o.tesvir || ''] };
 const DETAIL_SHEETS = {
   a_yer:        { name: 'Şəhər-Rayon', items: (a) => asArr(a.yerler).map(y => ({ y })), headers: ['Şəhər/Rayon'], row: (r) => [r.y] },
   a_ehate:      { name: 'Əhatə dairəsi', items: (a) => asArr(a.ehate).map(y => ({ y })), headers: ['Əhatə olunan şəhər/rayon'], row: (r) => [r.y] },
@@ -4283,14 +4504,14 @@ const T = {
                                'Geri qaytarılma tarixi', 'Geri qaytarılma səbəbi', 'Geri qaytaran',
                                'Yekun ödəniş (AZN)', 'Yekun ödənişin təsviri', 'Yekun ödəniş tarixi', 'Yekun ödənişi qeyd edən']],
   mekan:    ['Layihə məkanları', ['Alt layihə ID', 'Növ', 'Şəhər/Rayon']],
-  teskilat: ['Sponsor və tərəfdaşlar', ['Alt layihə ID', 'Növ', 'VÖEN', 'Təşkilatın adı', 'Töhfə növü', 'Nə verilir']],
-  ist:      ['Layihə iştirakçıları', ['Alt layihə ID', 'FİN', 'Ad Soyad', 'Kateqoriya', 'Cins', 'Təvəllüd', 'Yaş (layihə vaxtı)', 'Yaşın hesablandığı tarix', 'Qeyd']],
+  teskilat: ['Sponsor və tərəfdaşlar', ['Alt layihə ID', 'Növ', 'VÖEN', 'Təşkilatın adı', 'Töhfə növü', 'Nə verilir', 'Məbləğ (AZN)']],
+  ist:     ['Layihə iştirakçıları', ['Alt layihə ID', 'FİN', 'Ad Soyad', 'Kateqoriya', 'Cins', 'Təvəllüd', 'Yaş (layihə vaxtı)', 'Yaşın hesablandığı tarix', 'Qeyd']],
   imtina:   ['İmtina edənlər', ['Alt layihə ID', 'FİN', 'Ad Soyad', 'Cins', 'Təvəllüd', 'İmtina səbəbi', 'Qeyd']],
   emk:      ['Layihə əməkdaşları', ['Alt layihə ID', 'FİN', 'Ad Soyad', 'Vəzifə', 'Qeyd']],
   konullu:  ['Könüllülər', ['Alt layihə ID', 'FİN', 'Seriya', 'Ad Soyad', 'Qeyd']],
   sened:    ['Sənədlər', ['Alt layihə ID', 'Sənədin adı', 'Növ']],
   ltarix:   ['Layihə tarixçəsi', ['Layihə ID', '№', 'Əməliyyat', 'Qeyd', 'Rol', 'İstifadəçi', 'Tarix']],
-  odenis:   ['Ödənişlər', ['ID', 'Layihə ID', 'Xərcin detallı təsviri', 'Sənəd (çek)', 'Ödəmə tarixi', 'İcraçı', 'YAŞAT Fondu tərəfindən ödənilən (AZN)', 'ƏDV (AZN)', 'Ümumi (AZN)', 'Status', 'Təsdiq tarixi']],
+  odenis:   ['Ödənişlər', ['ID', 'Layihə ID', 'Xərcin detallı təsviri', 'Sənəd (çek)', 'Ödəmə tarixi', 'İcraçı', 'YAŞAT Fondu tərəfindən ödənilən (AZN)', 'ƏDV (AZN)', 'Ümumi (AZN)', 'Status', 'Təsdiq tarixi', 'Xərcin təyinatı (layihəsiz xərc)']],
   reg:      ['İştirakçılar', ['FİN', 'Ad Soyad', 'Kateqoriya', 'Qohumluq', 'Şəhid', 'Əlillik', 'Cins', 'Təvəllüd', 'Region']],
   itarix:   ['İştirakçı tarixçəsi', ['FİN', '№', 'Əməliyyat', 'Layihə ID', 'Əsas layihə', 'Alt layihə', 'Başlama', 'Bitmə', 'Yaş', 'Səbəb', 'Qeyd', 'Rol', 'İstifadəçi', 'Tarix']],
   fondEmk:  ['Fond əməkdaşları', ['FİN', 'Ad Soyad', 'Vəzifə']],
@@ -4321,7 +4542,7 @@ const KINDS = {
              dbD((a.geriQaytarma || {}).tarix), dbS((a.geriQaytarma || {}).sebeb), dbS((a.geriQaytarma || {}).kim),
              a.yekunOdenis ? dbV(a.yekunOdenis.cem) : '', dbS((a.yekunOdenis || {}).tesvir), dbD((a.yekunOdenis || {}).tarix), dbS((a.yekunOdenis || {}).kim)]],
       mekan: [...asArr(a.yerler).map(y => [id, 'Şəhər/Rayon', y]), ...asArr(a.ehate).map(y => [id, 'Əhatə dairəsi', y])],
-      teskilat: [...(a.sponsorlar || []).map(o => [id, 'Sponsor', dbS(o.voen), dbS(o.ad), dbS(o.tohfe), dbS(o.tesvir)]), ...(a.terefdaslar || []).map(o => [id, 'Tərəfdaş', dbS(o.voen), dbS(o.ad), dbS(o.tohfe), dbS(o.tesvir)])],
+      teskilat: [...(a.sponsorlar || []).map(o => [id, 'Sponsor', dbS(o.voen), dbS(o.ad), dbS(o.tohfe), dbS(o.tesvir), dbV(o.mebleg)]), ...(a.terefdaslar || []).map(o => [id, 'Tərəfdaş', dbS(o.voen), dbS(o.ad), dbS(o.tohfe), dbS(o.tesvir), dbV(o.mebleg)])],
       ist: (a.istirakcilar || []).map(r => [id, dbS(r.fin), dbS(r.ad), dbS(r.kat || (regPerson(r.fin) || {}).kateqoriya), dbS(r.cins), dbD(r.tevellud), dbV(r.yas), dbD(r.yasTarixi), dbS(r.qeyd)]),
       imtina: (a.imtinaEdenler || []).map(r => [id, dbS(r.fin), dbS(r.ad), dbS(r.cins), dbD(r.tevellud), dbS(r.sebeb), dbS(r.qeyd)]),
       emk: (a.emekdaslar || []).map(r => [id, dbS(r.fin), dbS(r.ad), dbS(r.vezife), dbS(r.qeyd)]),
@@ -4330,7 +4551,7 @@ const KINDS = {
       ltarix: histRows(a),
     }; } },
   odenis: { t: ['odenis'], rows: (e) => ({ odenis: [[e.id, dbV(e.layiheId), dbS(e.tesvir), dbS(e.qebz), dbD(e.tarix), dbS(e.icraci),
-                                                      dbV(e.yasat), dbV(e.edv), dbV(e.umumi), OD_ST[e.status] || dbS(e.status), dbD(e.tesdiqTarix)]] }) },
+                                                      dbV(e.yasat), dbV(e.edv), dbV(e.umumi), OD_ST[e.status] || dbS(e.status), dbD(e.tesdiqTarix), dbS(e.teyinat)]] }) },
   reg: { t: ['reg'], rows: (p) => ({ reg: [[dbS(p.fin), dbS(p.ad), dbS(p.kateqoriya), dbS(p.qohumluq), dbS(p.sehid), dbS(p.elillik), dbS(p.cins), dbD(p.tevellud), dbS(p.region)]] }) },
   itarix: { t: ['itarix'], rows: (list, fin) => ({ itarix: list.map((h, i) => { const [es, al] = splitLayihe(h);
     return [fin, i + 1, dbS(h.emel), dbV(h.layiheId), es, al, dbD(h.baslama), dbD(h.bitme), dbV(h.yas), dbS(h.sebeb), dbS(h.qeyd), dbS(h.rol), dbS(h.kim), dbS(h.vaxt)]; }) }) },
@@ -4362,7 +4583,7 @@ function fromTables(tb){
   const alts = g('alt').map(r => {
     const id = dbS(r[0]), m = {};
     [['fond', 9], ['sponsor', 10], ['terefdas', 11]].forEach(([k, i]) => { if(dbN(r[i]) != null) m[k] = dbN(r[i]); });
-    const org = (nov) => (tes[id] || []).filter(x => dbS(x[1]) === nov).map(x => ({ voen: dbS(x[2]), ad: dbS(x[3]), tohfe: dbS(x[4]) || 'Maliyyə', tesvir: dbS(x[5]) }));
+    const org = (nov) => (tes[id] || []).filter(x => dbS(x[1]) === nov).map(x => ({ voen: dbS(x[2]), ad: dbS(x[3]), tohfe: dbS(x[4]) || 'Maliyyə', tesvir: dbS(x[5]), mebleg: dbN(x[6]) ?? '' }));
     const o = { id: dbN(r[0]), tip: 'alt', parentId: dbN(r[1]), ad: dbS(r[2]), yaradilma: dbIso(r[3]), baslama: dbIso(r[4]), bitme: dbIso(r[5]),
       olke: dbS(r[6]) || 'Azərbaycan', teskil: TESKIL_INV[dbS(r[7])] || dbS(r[7]) || 'offline', obyekt: dbS(r[8]), maliyye: m,
       status: STATUS_INV[dbS(r[12])] || dbS(r[12]) || 'davam',
@@ -4393,6 +4614,7 @@ function fromTables(tb){
     const e = { id: dbN(r[0]), layiheId: dbN(r[1]), tesvir: dbS(r[2]), qebz: dbS(r[3]), tarix: dbIso(r[4]), icraci: dbS(r[5]),
       yasat: dbN(r[6]) || 0, edv: dbN(r[7]) || 0, umumi: dbN(r[8]) || 0, status: OD_ST_INV[dbS(r[9])] || dbS(r[9]) || 'qaralama' };
     if(dbS(r[10])) e.tesdiqTarix = dbIso(r[10]);
+    if(dbS(r[11])) e.teyinat = dbS(r[11]);
     return e;
   });
   // Aralıq format (ana ödəniş + "Ödəniş hissələri" vərəqi) → hər hissə ayrıca ödəniş
