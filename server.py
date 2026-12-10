@@ -22,7 +22,7 @@ import secrets
 import sys
 import threading
 from datetime import datetime
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import openpyxl
 from openpyxl.styles import Font
@@ -401,4 +401,4 @@ if __name__ == '__main__':
         pass
     ensure_admin()
     print('Server: http://localhost:%d  (dayandırmaq üçün Ctrl+C)' % PORT)
-    HTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

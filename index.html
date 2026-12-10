@@ -327,6 +327,16 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   .chip-x{border:none;background:transparent;color:inherit;opacity:.6;cursor:pointer;padding:0;font-size:14px;line-height:1;}
   .chip-x:hover{opacity:1;}
 
+  /* Mərkəz redaktəsində axtarışlı region seçimi */
+  .rg-pick{position:relative;}
+  .rg-pick input{width:100%;}
+  .rg-list{display:none;margin-top:4px;max-height:240px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.08);}
+  .rg-pick.open .rg-list{display:block;}
+  .rg-list .rg-h{padding:6px 10px;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;background:#fafbfd;position:sticky;top:0;}
+  .rg-list .rg-i{padding:7px 12px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px;}
+  .rg-list .rg-i:hover,.rg-list .rg-i.hl{background:#e8f1fb;}
+  .rg-list .rg-i small{color:var(--muted);font-size:11.5px;text-align:right;}
+  .rg-list .rg-empty{padding:10px 12px;color:var(--muted);font-size:13px;}
   /* Çoxseçimli dropdown (Şəhər/Rayon) */
   .ms{position:relative;}
   .ms-box{min-height:40px;border:1px solid var(--border);border-radius:7px;padding:5px 32px 5px 6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;cursor:text;background:#fff;position:relative;}
@@ -798,6 +808,12 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
         <div class="nav-item" data-view="xerc"><i class="icon-list"></i>Ümumi Təyinatlı Xərclər<span class="nav-badge" id="pendingBadge" style="display:none;">0</span></div>
         <div class="nav-item" data-view="aile"><i class="icon-users"></i>İştirakçılar</div>
       </div>
+      <div class="mega-col">
+        <div class="mega-h">Köməkçi siyahılar</div>
+        <div class="mega-div"></div>
+        <div class="nav-item" data-view="merkez"><i class="icon-list"></i>Mərkəzlər</div>
+        <div class="nav-item" data-view="region"><i class="icon-list"></i>Regionlar</div>
+      </div>
     </div>
   </div>
   <div class="top-right">
@@ -981,6 +997,63 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
             <tbody id="xercGenBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- KÖMƏKÇİ SİYAHILAR: Mərkəzlər ("ASAN Xidmət" mərkəzləri və kurasiyasındakı regionlar) -->
+    <div class="view" id="view-merkez">
+      <div class="toolbar">
+        <div>
+          <h1 class="page-title">Köməkçi siyahılar - Mərkəzlər</h1>
+          <div class="page-sub">Mərkəz: <b id="merkezCount">0</b> · Mərkəzə təyin olunmamış region: <b id="merkezFreeCount">0</b></div>
+        </div>
+        <div class="toolbar-actions">
+          <input type="text" id="merkezAxtar" placeholder="Axtar: mərkəz, kurator, region" style="width:260px;">
+          <button class="btn btn-export" id="btnMerkezExport"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
+          <button class="btn btn-primary btn-labeled" id="btnNewMerkez"><b class="lb"><i class="icon-add"></i></b><span>Yeni mərkəz</span></button>
+        </div>
+      </div>
+      <div class="card table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50px;">№</th>
+              <th style="min-width:240px;">Mərkəz</th>
+              <th style="min-width:140px;">Kurator</th>
+              <th>Mərkəzin kurasiyasında olan regionlar</th>
+              <th style="width:96px;">Əməliyyat</th>
+            </tr>
+          </thead>
+          <tbody id="merkezBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KÖMƏKÇİ SİYAHILAR: Regionlar (Azərbaycanın bütün şəhər/rayonları və aid olduğu mərkəz) -->
+    <div class="view" id="view-region">
+      <div class="toolbar">
+        <div>
+          <h1 class="page-title">Köməkçi siyahılar - Regionlar</h1>
+          <div class="page-sub">Region: <b id="regionCount">0</b> · Mərkəzə təyin olunmamış: <b id="regionFreeCount">0</b></div>
+        </div>
+        <div class="toolbar-actions">
+          <input type="text" id="regionAxtar" placeholder="Axtar: region, mərkəz" style="width:260px;">
+          <button class="btn btn-export" id="btnRegionExport"><span class="ic"><i class="icon-file-excel"></i></span><span class="tx">İxrac et</span></button>
+          <button class="btn btn-primary btn-labeled" id="btnNewRegion"><b class="lb"><i class="icon-add"></i></b><span>Yeni region</span></button>
+        </div>
+      </div>
+      <div class="card table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50px;">№</th>
+              <th style="min-width:180px;">Region</th>
+              <th>Mərkəz</th>
+              <th style="width:70px;">Əməliyyat</th>
+            </tr>
+          </thead>
+          <tbody id="regionBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -1688,6 +1761,67 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
   </div>
 </div>
 
+<!-- MODAL: Mərkəz (yeni / redaktə) -->
+<div class="overlay" id="modalMerkez">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 id="merkezTitle">Yeni mərkəz</h3>
+      <button class="modal-close" data-close="modalMerkez">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field full" style="margin-bottom:12px;">
+        <label>Mərkəzin adı <span class="req" title="Məcburi xana">*</span></label>
+        <input type="text" id="fMerkezAd" placeholder='Məs: 7 saylı Bakı "ASAN Xidmət" mərkəzi'>
+      </div>
+      <div class="form-field full" style="margin-bottom:12px;">
+        <label>Kurator</label>
+        <input type="text" id="fMerkezKurator" list="merkezKuratorList" placeholder="Ad Soyad"><datalist id="merkezKuratorList"></datalist>
+      </div>
+      <div class="form-field full">
+        <label>Mərkəzin kurasiyasında olan regionlar</label>
+        <div class="chip-list" id="fMerkezRegs" style="margin-bottom:8px;"></div>
+        <div class="rg-pick" id="fMerkezRegPick">
+          <input type="text" id="fMerkezRegQ" placeholder="+ Region əlavə et — axtarmaq üçün yazın" autocomplete="off">
+          <div class="rg-list" id="fMerkezRegList"></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Regionu çıxarmaq üçün × düyməsinə basın. Başqa mərkəzdəki regionu seçsəniz, yadda saxlayanda bu mərkəzə köçürülür.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalMerkez">Ləğv et</button>
+      <button class="btn btn-primary" id="btnMerkezSave">Yadda saxla</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Yeni region -->
+<div class="overlay" id="modalRegion">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3 id="regionTitle">Yeni region</h3>
+      <button class="modal-close" data-close="modalRegion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field full" style="margin-bottom:12px;">
+        <label>Regionun adı <span class="req" title="Məcburi xana">*</span></label>
+        <input type="text" id="fRegionAd" placeholder="Məs: Ağdərə">
+      </div>
+      <div class="form-field full">
+        <label>Mərkəz</label>
+        <select id="fRegionMerkez"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalRegion">Ləğv et</button>
+      <button class="btn btn-primary" id="btnRegionSave">Yadda saxla</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: Confirm -->
 <div class="overlay" id="modalConfirm" style="z-index:70;">
   <div class="modal" style="max-width:440px;">
@@ -2199,10 +2333,12 @@ function exportData(format, baseName, title, headers, rows){
 //  NAVİQASİYA VƏ ROL
 // =====================================================================
 // Rollar üzrə bölmələr: Layihə rolu — Layihələr və İştirakçılar; Maliyyə — yalnız Ümumi Təyinatlı Xərclər
-const ROLE_VIEWS = { layiheci: ['layihe', 'aile'], maliyye: ['xerc'] };
+const ROLE_VIEWS = { layiheci: ['layihe', 'aile', 'merkez', 'region'], maliyye: ['xerc'] };
 const canView = (v) => (ROLE_VIEWS[role] || []).includes(v);
 function applyRoleViews(){
   $all('.nav-item').forEach(i => { i.style.display = canView(i.dataset.view) ? '' : 'none'; });
+  // Rolun heç bir bölməsi olmayan menyu sütunu (məs. Maliyyədə "Köməkçi siyahılar") gizlədilir
+  $all('.mega-col').forEach(c => { const it = [...c.querySelectorAll('.nav-item')]; if(it.length) c.style.display = it.some(i => i.style.display !== 'none') ? '' : 'none'; });
   const cur = (document.querySelector('.view.active') || { id: '' }).id.replace('view-', '');
   if(!canView(cur)){
     const v = ROLE_VIEWS[role][0];
@@ -4475,12 +4611,179 @@ document.addEventListener('click', (e) => {
 // =====================================================================
 //  HAMISINI YENİDƏN ÇƏK
 // =====================================================================
+// =====================================================================
+//  MƏRKƏZLƏR VƏ REGİONLAR ("Mərkəzlər" vərəqi: Mərkəz ID | Mərkəz | Kurator | Region)
+//  Regionların tam siyahısı "Ölkə və şəhərlər" kataloqundakı Azərbaycan şəhər/rayonlarıdır.
+// =====================================================================
+const MERKEZLER = []; // [{ id, ad, kurator, regionlar: [...] }]
+let merkezEditId = null, merkezDraft = [];
+const merkezRegionlar = () => [...new Set(yerQruplari('Azərbaycan').flatMap(g => g.items))];
+const merkezOf = (reg) => MERKEZLER.find(m => m.regionlar.includes(reg));
+const merkezById = (id) => MERKEZLER.find(m => m.id === id);
+const mzMuted = (t) => `<span style="color:var(--muted);">${t}</span>`;
+function renderMerkez(){
+  const body = $('#merkezBody'); if(!body) return;
+  const all = merkezRegionlar(), free = all.filter(r => !merkezOf(r));
+  const hit = (q, ...xs) => !q || xs.join(' ').toLocaleLowerCase('az').includes(q);
+  const qm = ($('#merkezAxtar').value || '').trim().toLocaleLowerCase('az');
+  body.innerHTML = MERKEZLER.filter(m => hit(qm, m.ad, m.kurator, ...m.regionlar)).map(m => `<tr>
+      <td>${MERKEZLER.indexOf(m) + 1}</td>
+      <td><b>${esc(m.ad)}</b></td>
+      <td>${esc(m.kurator) || mzMuted('—')}</td>
+      <td><div class="chip-list">${m.regionlar.map(r => `<span class="chip blue">${esc(r)}</span>`).join('') || mzMuted('Region yoxdur')}</div></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm" data-mz-edit="${esc(m.id)}" title="Redaktə et"><i class="icon-pencil3"></i></button>
+        <button class="btn btn-ghost btn-sm" data-mz-remove="${esc(m.id)}" title="Mərkəzi sil" style="color:var(--red,#d64545);"><i class="icon-bin"></i></button>
+      </td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:20px;">${mzMuted(MERKEZLER.length ? 'Axtarışa uyğun mərkəz tapılmadı' : 'Mərkəz əlavə edilməyib')}</td></tr>`;
+  const qr = ($('#regionAxtar').value || '').trim().toLocaleLowerCase('az');
+  $('#regionBody').innerHTML = all.map((r, i) => [r, i, merkezOf(r)]).filter(([r, , m]) => hit(qr, r, m ? m.ad : 'təyin olunmayıb')).map(([r, i, m]) => `<tr>
+      <td>${i + 1}</td><td><b>${esc(r)}</b></td>
+      <td>${m ? esc(m.ad) : '<span class="chip" style="background:#fff4e0;color:#9a6200;">Təyin olunmayıb</span>'}</td>
+      <td><button class="btn btn-ghost btn-sm" data-rg-edit="${esc(r)}" title="Redaktə et"><i class="icon-pencil3"></i></button></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;padding:20px;">${mzMuted('Axtarışa uyğun region tapılmadı')}</td></tr>`;
+  $('#merkezCount').textContent = MERKEZLER.length;
+  $('#merkezFreeCount').textContent = free.length;
+  $('#regionCount').textContent = all.length;
+  $('#regionFreeCount').textContent = free.length;
+}
+function merkezChanged(msg){ renderMerkez(); scheduleSync(); if(msg) showToast(msg); }
+$('#merkezAxtar').addEventListener('input', renderMerkez);
+$('#regionAxtar').addEventListener('input', renderMerkez);
+$('#merkezBody').addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-mz-edit]'), rm = e.target.closest('[data-mz-remove]');
+  if(ed) openMerkezForm(ed.dataset.mzEdit);
+  else if(rm){
+    const m = merkezById(rm.dataset.mzRemove);
+    confirmAction('Mərkəz silinsin?', `"${m.ad}" silinəcək. Onun ${m.regionlar.length} regionu heç bir mərkəzə təyin olunmamış qalacaq.`, () => {
+      MERKEZLER.splice(MERKEZLER.indexOf(m), 1); merkezChanged('Mərkəz silindi');
+    });
+  }
+});
+// Redaktə pəncərəsində regionlar qaralamada dəyişir, "Yadda saxla" basılanda tətbiq olunur
+function renderMerkezDraft(){
+  $('#fMerkezRegs').innerHTML = merkezDraft.map(r => `<span class="chip blue">${esc(r)}<button type="button" class="chip-x" title="Çıxar" data-reg="${esc(r)}">×</button></span>`).join('') || mzMuted('Region seçilməyib');
+  renderRegPick();
+}
+// Axtarışlı region siyahısı: əvvəl təyin olunmayanlar, sonra başqa mərkəzdəkilər (seçiləndə köçürülür)
+function renderRegPick(){
+  const q = $('#fMerkezRegQ').value.trim().toLocaleLowerCase('az');
+  const rest = merkezRegionlar().filter(r => !merkezDraft.includes(r) && (!q || r.toLocaleLowerCase('az').includes(q)));
+  const own = (r) => { const m = merkezOf(r); return !m || m.id === merkezEditId; };
+  const free = rest.filter(own), others = rest.filter(r => !own(r));
+  const item = (r, note) => `<div class="rg-i" data-pick="${esc(r)}"><span>${esc(r)}</span>${note ? `<small>${esc(note)}</small>` : ''}</div>`;
+  $('#fMerkezRegList').innerHTML = (free.length ? `<div class="rg-h">Təyin olunmayanlar</div>${free.map(r => item(r)).join('')}` : '')
+    + (others.length ? `<div class="rg-h">Başqa mərkəzdən köçür</div>${others.map(r => item(r, merkezOf(r).ad)).join('')}` : '')
+    || '<div class="rg-empty">Uyğun region tapılmadı</div>';
+  const first = $('#fMerkezRegList .rg-i'); if(first && q) first.classList.add('hl');
+}
+function pickRegion(r){
+  if(r && !merkezDraft.includes(r)) merkezDraft.push(r);
+  $('#fMerkezRegQ').value = '';
+  renderMerkezDraft();
+  $('#fMerkezRegQ').focus();
+}
+$('#fMerkezRegs').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-reg]'); if(!x) return;
+  merkezDraft = merkezDraft.filter(r => r !== x.dataset.reg); renderMerkezDraft();
+});
+$('#fMerkezRegQ').addEventListener('focus', () => { renderRegPick(); $('#fMerkezRegPick').classList.add('open'); });
+$('#fMerkezRegQ').addEventListener('input', () => { renderRegPick(); $('#fMerkezRegPick').classList.add('open'); });
+$('#fMerkezRegQ').addEventListener('keydown', (e) => {
+  const items = [...$all('#fMerkezRegList .rg-i')], i = items.findIndex(x => x.classList.contains('hl'));
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault(); if(!items.length) return;
+    const n = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+    items.forEach((x, k) => x.classList.toggle('hl', k === n)); items[n].scrollIntoView({ block: 'nearest' });
+  } else if(e.key === 'Enter'){ e.preventDefault(); if(i >= 0) pickRegion(items[i].dataset.pick); }
+  else if(e.key === 'Escape'){ e.stopPropagation(); $('#fMerkezRegPick').classList.remove('open'); }
+});
+$('#fMerkezRegList').addEventListener('mousedown', (e) => {
+  const it = e.target.closest('[data-pick]'); if(!it) return;
+  e.preventDefault(); pickRegion(it.dataset.pick);
+});
+document.addEventListener('mousedown', (e) => { if(!e.target.closest('#fMerkezRegPick')) $('#fMerkezRegPick').classList.remove('open'); });
+function openMerkezForm(id){
+  merkezEditId = id || null;
+  const m = id ? merkezById(id) : null;
+  $('#merkezTitle').textContent = m ? 'Mərkəzi redaktə et' : 'Yeni mərkəz';
+  $('#fMerkezAd').value = m ? m.ad : '';
+  $('#fMerkezKurator').value = m ? m.kurator : '';
+  merkezDraft = m ? [...m.regionlar] : [];
+  $('#fMerkezRegQ').value = ''; $('#fMerkezRegPick').classList.remove('open');
+  $('#merkezKuratorList').innerHTML = [...new Set(MERKEZLER.map(x => x.kurator).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az')).map(k => `<option value="${esc(k)}">`).join('');
+  renderMerkezDraft();
+  openModal('modalMerkez');
+  setTimeout(() => $('#fMerkezAd').focus(), 50);
+}
+$('#btnNewMerkez').addEventListener('click', () => openMerkezForm(null));
+$('#btnMerkezSave').addEventListener('click', () => {
+  const ad = $('#fMerkezAd').value.trim(), kurator = $('#fMerkezKurator').value.trim();
+  if(!ad) return showToast('Mərkəzin adını yazın');
+  if(MERKEZLER.some(x => x.id !== merkezEditId && x.ad.toLocaleLowerCase('az') === ad.toLocaleLowerCase('az'))) return showToast('Bu adda mərkəz artıq var');
+  let m = merkezEditId && merkezById(merkezEditId);
+  if(!m){
+    const n = MERKEZLER.reduce((mx, x) => Math.max(mx, Number(String(x.id).replace(/\D/g, '')) || 0), 0) + 1;
+    MERKEZLER.push(m = { id: 'M' + n, regionlar: [] });
+  }
+  // Seçilən regionlar başqa mərkəzdə idisə, oradan çıxarılır (bir region yalnız bir mərkəzdə olur)
+  MERKEZLER.forEach(x => { if(x !== m) x.regionlar = x.regionlar.filter(r => !merkezDraft.includes(r)); });
+  Object.assign(m, { ad, kurator, regionlar: [...merkezDraft] });
+  closeModal('modalMerkez');
+  merkezChanged(merkezEditId ? 'Mərkəz yeniləndi' : 'Mərkəz əlavə edildi');
+});
+// Region: yeni / redaktə (ad və mərkəz). Ad dəyişəndə kataloqda, mərkəzdə və layihələrin məkanlarında yenilənir.
+let regionEdit = null;
+function openRegionForm(r){
+  regionEdit = r || null;
+  $('#regionTitle').textContent = r ? 'Regionu redaktə et' : 'Yeni region';
+  $('#fRegionAd').value = r || '';
+  const cur = r ? merkezOf(r) : null;
+  $('#fRegionMerkez').innerHTML = '<option value="">— Təyin olunmayıb —</option>'
+    + MERKEZLER.map(m => `<option value="${esc(m.id)}"${cur && cur.id === m.id ? ' selected' : ''}>${esc(m.ad)}</option>`).join('');
+  openModal('modalRegion');
+  setTimeout(() => $('#fRegionAd').focus(), 50);
+}
+$('#btnNewRegion').addEventListener('click', () => openRegionForm(null));
+$('#regionBody').addEventListener('click', (e) => { const b = e.target.closest('[data-rg-edit]'); if(b) openRegionForm(b.dataset.rgEdit); });
+$('#btnRegionSave').addEventListener('click', () => {
+  const ad = $('#fRegionAd').value.trim(), mid = $('#fRegionMerkez').value;
+  if(!ad) return showToast('Regionun adını yazın');
+  if(merkezRegionlar().some(r => r !== regionEdit && r.toLocaleLowerCase('az') === ad.toLocaleLowerCase('az'))) return showToast('Bu region siyahıda artıq var');
+  const qruplar = (YER['Azərbaycan'] = YER['Azərbaycan'] || []);
+  if(!regionEdit){
+    let g = qruplar.find(x => x.qrup === 'Rayonlar'); if(!g) qruplar.push(g = { qrup: 'Rayonlar', items: [] });
+    g.items.push(ad);
+  } else if(ad !== regionEdit){
+    const ren = (arr) => arr.map(x => x === regionEdit ? ad : x);
+    qruplar.forEach(g => { g.items = ren(g.items); });
+    MERKEZLER.forEach(m => { m.regionlar = ren(m.regionlar); });
+    projects.forEach(p => { if(p.olke === 'Azərbaycan' || !p.olke){ if(Array.isArray(p.yerler)) p.yerler = ren(p.yerler); if(Array.isArray(p.ehate)) p.ehate = ren(p.ehate); } });
+  }
+  // Mərkəz: köhnə mərkəzdən çıxarılır, seçilən mərkəzə əlavə olunur
+  MERKEZLER.forEach(m => { if(m.id !== mid) m.regionlar = m.regionlar.filter(r => r !== ad); });
+  const m = mid && merkezById(mid);
+  if(m && !m.regionlar.includes(ad)) m.regionlar.push(ad);
+  closeModal('modalRegion');
+  if(regionEdit && ad !== regionEdit) renderAll();
+  merkezChanged(regionEdit ? 'Region yeniləndi' : 'Region əlavə edildi');
+});
+$('#btnRegionExport').addEventListener('click', () => {
+  const rows = merkezRegionlar().map((r, i) => { const m = merkezOf(r); return [i + 1, r, m ? m.ad : 'Təyin olunmayıb']; });
+  exportData('xlsx', 'Regionlar', 'Regionlar', ['Sıra', 'Region', 'Mərkəz'], rows);
+});
+$('#btnMerkezExport').addEventListener('click', () => {
+  const free = merkezRegionlar().filter(r => !merkezOf(r));
+  const rows = MERKEZLER.map((m, i) => [i + 1, m.ad, m.regionlar.join(', '), m.kurator]);
+  if(free.length) rows.push(['', 'Təyin olunmayan regionlar', free.join(', '), '']);
+  exportData('xlsx', 'Merkezler_ve_regionlar', 'Mərkəzlər və regionlar', ['Sıra', 'Mərkəz', 'Mərkəzin kurasiyasında olan regionlar', 'Kurator'], rows);
+});
+
 function renderAll(){
   renderLayiheTable();
   if(projViewId && isFormOpen('modalProj')) openProjView(projViewId);
   if(personFin && $('#personWrap').style.display !== 'none') openPerson(personFin);
   renderXercView();
   renderAile();
+  renderMerkez();
   updateBadge();
   // Redaktə səhifəsi açıqdırsa, arxadakı ətraflı baxışı açmırıq (yoxsa səhifə bağlanardı); bağlananda yenilənir
   if(!pageModal){
@@ -4516,6 +4819,7 @@ const T = {
   itarix:   ['İştirakçı tarixçəsi', ['FİN', '№', 'Əməliyyat', 'Layihə ID', 'Əsas layihə', 'Alt layihə', 'Başlama', 'Bitmə', 'Yaş', 'Səbəb', 'Qeyd', 'Rol', 'İstifadəçi', 'Tarix']],
   fondEmk:  ['Fond əməkdaşları', ['FİN', 'Ad Soyad', 'Vəzifə']],
   yer:      ['Ölkə və şəhərlər', ['Ölkə', 'Qrup', 'Şəhər/Rayon']],
+  merkez:   ['Mərkəzlər', ['Mərkəz ID', 'Mərkəz', 'Kurator', 'Region']],
 };
 // --- çevirmələr ---
 const dbD = (iso) => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}.${m[2]}.${m[1]}` : String(iso || ''); };
@@ -4556,6 +4860,7 @@ const KINDS = {
   itarix: { t: ['itarix'], rows: (list, fin) => ({ itarix: list.map((h, i) => { const [es, al] = splitLayihe(h);
     return [fin, i + 1, dbS(h.emel), dbV(h.layiheId), es, al, dbD(h.baslama), dbD(h.bitme), dbV(h.yas), dbS(h.sebeb), dbS(h.qeyd), dbS(h.rol), dbS(h.kim), dbS(h.vaxt)]; }) }) },
   fondEmk: { t: ['fondEmk'], rows: (e) => ({ fondEmk: [[dbS(e.fin), dbS(e.ad), dbS(e.vezife)]] }) },
+  merkez: { t: ['merkez'], rows: (m) => ({ merkez: m.regionlar.length ? m.regionlar.map(r => [m.id, dbS(m.ad), dbS(m.kurator), r]) : [[m.id, dbS(m.ad), dbS(m.kurator), '']] }) },
   yer: { t: ['yer'], rows: (qruplar, olke) => { const r = (qruplar || []).flatMap(g => g.items.map(c => [olke, g.qrup, c])); return { yer: r.length ? r : [[olke, '', '']] }; } },
 };
 function dbEntities(){
@@ -4566,6 +4871,7 @@ function dbEntities(){
   Object.keys(PERSON_HIST).forEach(f => out.push(['itarix', f, PERSON_HIST[f]]));
   EMEKDASLAR.forEach(e => out.push(['fondEmk', e.fin, e]));
   Object.keys(YER).forEach(o => out.push(['yer', o, YER[o]]));
+  MERKEZLER.forEach(m => out.push(['merkez', m.id, m]));
   return out;
 }
 function dbSnapshot(){
@@ -4646,7 +4952,14 @@ function fromTables(tb){
     let gr = qruplar.find(x => x.qrup === qn); if(!gr) qruplar.push(gr = { qrup: qn, items: [] });
     if(!gr.items.includes(ad)) gr.items.push(ad);
   });
-  return { projects: [...esas, ...alts].sort((x, y) => x.id - y.id), odenis, reg, itarix, fondEmk, yer };
+  const merkez = [];
+  g('merkez').forEach(r => {
+    const id = dbS(r[0]); if(!id) return;
+    let m = merkez.find(x => x.id === id);
+    if(!m) merkez.push(m = { id, ad: dbS(r[1]), kurator: dbS(r[2]), regionlar: [] });
+    const reg = dbS(r[3]); if(reg && !m.regionlar.includes(reg)) m.regionlar.push(reg);
+  });
+  return { projects: [...esas, ...alts].sort((x, y) => x.id - y.id), odenis, reg, itarix, fondEmk, yer, merkez };
 }
 
 const DB = { on: false, snap: {}, timer: null, busy: false, again: false };
@@ -4689,6 +5002,7 @@ async function loadDb(){
     EMEKDASLAR.length = 0; EMEKDASLAR.push(...d.fondEmk);
     Object.keys(PERSON_HIST).forEach(k => delete PERSON_HIST[k]); Object.assign(PERSON_HIST, d.itarix);
     Object.keys(YER).forEach(k => delete YER[k]); Object.assign(YER, d.yer);
+    MERKEZLER.length = 0; MERKEZLER.push(...d.merkez);
     nextProjectId = projects.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
     nextExpenseId = expenses.reduce((m, e) => Math.max(m, Number(e.id) || 0), 0) + 1;
     refreshRegistryUi();
