@@ -1088,6 +1088,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
           </div>
           <div class="form-field"><label>Sinif</label><select id="flSinif"></select></div>
           <div class="form-field"><label>Region</label><select id="flRegion"></select></div>
+          <div class="form-field"><label>Mərkəz</label><select id="flMerkez"></select></div>
           <div class="form-field"><label>Layihə iştirakı</label>
             <select id="flIstirak"><option value="">Hamısı</option><option value="var">Layihədə iştirak edib</option><option value="yox">Heç bir layihədə iştirak etməyib</option></select>
           </div>
@@ -1107,6 +1108,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API_URL = '/api';
                 <th>Yaş</th>
                 <th>Sinif</th>
                 <th>Region</th>
+                <th>Mərkəz</th>
                 <th>Layihə sayı</th>
                 <th style="width:56px;" title="Əməliyyat"><i class="icon-menu-open2"></i></th>
               </tr>
@@ -4192,17 +4194,24 @@ function personProjects(fin){
 
 // ---------- Siyahı ----------
 $('#flSinif').innerHTML = '<option value="">Hamısı</option><option>Məktəbəqədər</option>' + Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}">${sinifText(String(i + 1))}</option>`).join('') + '<option>Məzun</option>';
+const MERKEZLER = []; // [{ id, ad, kurator, regionlar: [...] }]
+const merkezOf = (reg) => MERKEZLER.find(m => m.regionlar.includes(reg));
 function refreshRegionFilter(){
   const cur = $('#flRegion').value;
   $('#flRegion').innerHTML = '<option value="">Hamısı</option>' + [...new Set(AILELER.map(p => p.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az')).map(r => `<option>${esc(r)}</option>`).join('');
   $('#flRegion').value = cur;
+  const curM = $('#flMerkez').value;
+  $('#flMerkez').innerHTML = '<option value="">Hamısı</option>' + MERKEZLER.map(m => `<option>${esc(m.ad)}</option>`).join('') + '<option value="-">Təyin olunmayıb</option>';
+  $('#flMerkez').value = curM;
 }
+// İştirakçının mərkəzi — regionuna görə "Mərkəzlər" siyahısından
+const aileMerkez = (p) => { const m = p.region ? merkezOf(p.region) : null; return m ? m.ad : ''; };
 refreshRegionFilter();
 function refreshRegistryUi(){ refreshRegionFilter(); renderRepSamples(); }
-const FL_TEXT = ['flAxtar', 'flYasMin', 'flYasMax'], FL_SEL = ['flKat', 'flQohum', 'flCins', 'flSinif', 'flRegion', 'flIstirak'];
+const FL_TEXT = ['flAxtar', 'flYasMin', 'flYasMax'], FL_SEL = ['flKat', 'flQohum', 'flCins', 'flSinif', 'flRegion', 'flMerkez', 'flIstirak'];
 function filteredAile(){
   const q = $('#flAxtar').value.trim().toLocaleLowerCase('az');
-  const kat = $('#flKat').value, qoh = $('#flQohum').value, cins = $('#flCins').value, sinif = $('#flSinif').value, reg = $('#flRegion').value, ist = $('#flIstirak').value;
+  const kat = $('#flKat').value, qoh = $('#flQohum').value, cins = $('#flCins').value, sinif = $('#flSinif').value, reg = $('#flRegion').value, mz = $('#flMerkez').value, ist = $('#flIstirak').value;
   const mn = $('#flYasMin').value === '' ? null : Number($('#flYasMin').value);
   const mx = $('#flYasMax').value === '' ? null : Number($('#flYasMax').value);
   return AILELER.filter(p => {
@@ -4212,6 +4221,7 @@ function filteredAile(){
     if(qoh && p.qohumluq !== qoh) return false;
     if(cins && p.cins !== cins) return false;
     if(reg && p.region !== reg) return false;
+    if(mz && (aileMerkez(p) || '-') !== mz) return false;
     if(sinif && aileSinif(p) !== sinif) return false;
     if(mn !== null && y < mn) return false;
     if(mx !== null && y > mx) return false;
@@ -4236,10 +4246,11 @@ function renderAile(){
       <td>${aileYas(p)}</td>
       <td>${sinifText(s)}</td>
       <td>${esc(p.region)}</td>
+      <td>${esc(aileMerkez(p)) || '<span style="color:var(--muted);">—</span>'}</td>
       <td>${n ? `<span class="badge badge-blue">${n}</span>` : '<span style="color:var(--muted);">0</span>'}</td>
       <td>${rowMenu([ddItem('person', esc(p.fin), ICON.eye, 'Ətraflı bax'), ddItem('person-hist', esc(p.fin), ICON.hist, 'Tarixçə')])}</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="12"><div class="empty sm">Filtrə uyğun nəticə yoxdur</div></td></tr>`;
+  }).join('') || `<tr><td colspan="13"><div class="empty sm">Filtrə uyğun nəticə yoxdur</div></td></tr>`;
 }
 // Mətn xanaları "input", seçimlər "change" ilə — blur zamanı təkrar render klikləri udmasın
 FL_TEXT.forEach(id => $('#' + id).addEventListener('input', renderAile));
@@ -4251,10 +4262,10 @@ $('#btnFilterReset').addEventListener('click', () => {
 });
 $all('[data-aile-export]').forEach(b => b.addEventListener('click', () => {
   const list = filteredAile();
-  const headers = ['Şəhid', 'Əlillik', 'Kateqoriya', 'Qohumluq', 'FİN', 'Ad Soyad', 'Cins', 'Təvəllüd', 'Yaş', 'Sinif', 'Region', 'Layihə sayı', 'Layihələr'];
+  const headers = ['Şəhid', 'Əlillik', 'Kateqoriya', 'Qohumluq', 'FİN', 'Ad Soyad', 'Cins', 'Təvəllüd', 'Yaş', 'Sinif', 'Region', 'Mərkəz', 'Layihə sayı', 'Layihələr'];
   const rows = list.map(p => {
     const pr = personProjects(p.fin);
-    return [p.sehid || '', p.elillik || '', p.kateqoriya, p.qohumluq || '', p.fin, p.ad, p.cins, fmtDate(p.tevellud), aileYas(p), aileSinif(p), p.region, pr.length, pr.map(x => x.a.ad).join('; ')];
+    return [p.sehid || '', p.elillik || '', p.kateqoriya, p.qohumluq || '', p.fin, p.ad, p.cins, fmtDate(p.tevellud), aileYas(p), aileSinif(p), p.region, aileMerkez(p), pr.length, pr.map(x => x.a.ad).join('; ')];
   });
   if(b.dataset.aileExport === 'xlsx'){
     // Excel: iştirakçılar və onların layihələri ayrı vərəqlərdə
@@ -4301,6 +4312,7 @@ function openPerson(fin){
         ${infoItem('Yaş (bu gün)', aileYas(p))}
         ${yar ? '' : infoItem('Sinif', sinifText(s))}
         ${infoItem('Region', esc(p.region))}
+        ${infoItem('Mərkəz', esc(aileMerkez(p)) || '—')}
       </div>
     </div>
     <div class="info-card">
@@ -4615,10 +4627,8 @@ document.addEventListener('click', (e) => {
 //  MƏRKƏZLƏR VƏ REGİONLAR ("Mərkəzlər" vərəqi: Mərkəz ID | Mərkəz | Kurator | Region)
 //  Regionların tam siyahısı "Ölkə və şəhərlər" kataloqundakı Azərbaycan şəhər/rayonlarıdır.
 // =====================================================================
-const MERKEZLER = []; // [{ id, ad, kurator, regionlar: [...] }]
 let merkezEditId = null, merkezDraft = [];
 const merkezRegionlar = () => [...new Set(yerQruplari('Azərbaycan').flatMap(g => g.items))];
-const merkezOf = (reg) => MERKEZLER.find(m => m.regionlar.includes(reg));
 const merkezById = (id) => MERKEZLER.find(m => m.id === id);
 const mzMuted = (t) => `<span style="color:var(--muted);">${t}</span>`;
 function renderMerkez(){
@@ -4645,7 +4655,7 @@ function renderMerkez(){
   $('#regionCount').textContent = all.length;
   $('#regionFreeCount').textContent = free.length;
 }
-function merkezChanged(msg){ renderMerkez(); scheduleSync(); if(msg) showToast(msg); }
+function merkezChanged(msg){ renderMerkez(); refreshRegionFilter(); renderAile(); scheduleSync(); if(msg) showToast(msg); }
 $('#merkezAxtar').addEventListener('input', renderMerkez);
 $('#regionAxtar').addEventListener('input', renderMerkez);
 $('#merkezBody').addEventListener('click', (e) => {
